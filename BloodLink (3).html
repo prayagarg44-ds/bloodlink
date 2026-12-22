@@ -1,0 +1,3807 @@
+<!DOCTYPE html>
+<!-- saved from url=(0216)file:///C:/Users/praya/AppData/Local/Claude-Data/claude_pzs8sxrjxfjjc/scratch-workspaces/ec1e73e6-829d-4382-9ce5-5ac727a2dc7e/4a57cab6-c689-4ee6-974c-f5d394cf1431/scratch-2026-12-17-101305/bloodlink/mobile/index.html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BloodLink</title>
+<meta name="claude:search" content="BloodLink is a bilingual English and Hindi blood readiness tracker prototype that runs fully offline. Hospital staff, blood bank, donors and organizations log in to their own pages; patients check by code. Plan red cell and platelet needs, book and approve donation slots, invite organization members, request donation camps and track red, amber or green readiness. Crimson medical app with demo reset.">
+<meta name="theme-color" content="#8e1638">
+<style>
+/* BloodLink — clean medical UI. Brand: crimson / deep rose #8e1638 */
+:root {
+  --brand: #8e1638;
+  --brand-dark: #6b0f29;
+  --brand-soft: #fbeef2;
+  --ink: #1f1a1c;
+  --ink-2: #5d5458;
+  --line: #ece4e7;
+  --bg: #faf7f8;
+  --card: #ffffff;
+
+  --red: #b3261e;    --red-bg: #fdecea;    --red-line: #f4c7c3;
+  --amber: #8a5300;  --amber-bg: #fff3dc;  --amber-line: #f5d79b;  --amber-fill: #e8a31a;
+  --green: #1e6b34;  --green-bg: #e7f4ea;  --green-line: #b9dfc2;  --green-fill: #2e9a4b;
+
+  --radius: 14px;
+  --shadow: 0 1px 2px rgba(60, 10, 25, .05), 0 4px 16px rgba(60, 10, 25, .06);
+  --font: "Segoe UI", system-ui, -apple-system, "Nirmala UI", "Noto Sans Devanagari", Roboto, sans-serif;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; font-family: var(--font); color: var(--ink); background: var(--bg);
+  font-size: 15px; line-height: 1.5; min-height: 100vh; display: flex; flex-direction: column;
+}
+body.lang-hi { font-size: 15.5px; line-height: 1.6; }
+main { flex: 1; }
+h1, h2, h3 { line-height: 1.25; margin: 0 0 .4em; }
+h1 { font-size: 1.6rem; letter-spacing: -.01em; }
+h2 { font-size: 1.1rem; }
+h3 { font-size: 1rem; }
+p { margin: 0 0 .6em; }
+a { color: var(--brand); }
+svg { flex-shrink: 0; }
+.muted { color: var(--ink-2); }
+.small { font-size: .85rem; }
+.center { text-align: center; }
+.wrap { width: 100%; max-width: 1180px; margin: 0 auto; padding: 0 20px; }
+main.wrap { padding-top: 24px; padding-bottom: 40px; }
+
+/* ---------- top bar ---------- */
+.topbar { background: var(--brand); color: #fff; position: sticky; top: 0; z-index: 10; box-shadow: 0 2px 10px rgba(60,10,25,.18); }
+.topbar-inner { max-width: 1180px; margin: 0 auto; padding: 10px 20px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 8px; color: #fff; text-decoration: none; font-weight: 700; font-size: 1.2rem; }
+.brand-drop { width: 24px; height: 24px; color: #ffd5df; }
+.role-chip { background: rgba(255,255,255,.14); padding: 4px 10px; border-radius: 999px; font-size: .85rem; }
+.topbar-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.live-dot { display: inline-flex; align-items: center; gap: 6px; font-size: .78rem; opacity: .9; }
+.live-dot i { width: 8px; height: 8px; border-radius: 50%; background: #7cf0a0; box-shadow: 0 0 0 0 rgba(124,240,160,.7); animation: live 2s infinite; }
+.live-dot.pending i { background: #ffd36e; }
+@keyframes live { 70% { box-shadow: 0 0 0 7px rgba(124,240,160,0); } 100% { box-shadow: 0 0 0 0 rgba(124,240,160,0); } }
+.lang-toggle { display: inline-flex; background: rgba(0,0,0,.18); border-radius: 999px; padding: 3px; }
+.lang-toggle a { color: #fff; text-decoration: none; padding: 4px 12px; border-radius: 999px; font-size: .85rem; }
+.lang-toggle a.on { background: #fff; color: var(--brand); font-weight: 600; }
+.topbar .btn-ghost { color: #fff; border-color: rgba(255,255,255,.35); }
+.topbar .btn-ghost:hover { background: rgba(255,255,255,.12); }
+.subnav { background: var(--brand-dark); }
+.subnav-inner { max-width: 1180px; margin: 0 auto; padding: 0 20px; display: flex; gap: 4px; overflow-x: auto; }
+.subnav a { color: #f4d6de; text-decoration: none; padding: 10px 14px; font-size: .9rem; border-bottom: 3px solid transparent; white-space: nowrap; }
+.subnav a.on { color: #fff; border-bottom-color: #fff; font-weight: 600; }
+
+/* ---------- buttons & forms ---------- */
+.btn, .btn-ghost {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  font: inherit; font-weight: 600; border-radius: 10px; cursor: pointer; text-decoration: none;
+  padding: 10px 16px; border: 1px solid transparent; transition: background .15s, transform .05s;
+}
+.btn:active { transform: translateY(1px); }
+.btn svg { width: 20px; height: 20px; }
+.btn-primary { background: var(--brand); color: #fff; }
+.btn-primary:hover { background: var(--brand-dark); }
+.btn-secondary { background: #fff; color: var(--ink); border-color: var(--line); }
+.btn-secondary:hover { background: var(--brand-soft); }
+.btn-ghost { background: transparent; color: var(--ink-2); border-color: var(--line); padding: 6px 12px; font-weight: 500; }
+.btn-ghost:hover { background: var(--brand-soft); }
+.btn-emergency { background: var(--red); color: #fff; width: 100%; padding: 14px; font-size: 1.05rem; box-shadow: 0 4px 14px rgba(179,38,30,.35); }
+.btn-emergency:hover { background: #8f1d17; }
+.small.btn, .btn.small, .btn-ghost.small { font-size: .82rem; padding: 6px 10px; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline: 3px solid #f0a8bb; outline-offset: 2px; }
+
+.field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; flex: 1; min-width: 0; }
+.field span { font-size: .82rem; font-weight: 600; color: var(--ink-2); }
+.field.compact { margin-bottom: 8px; }
+input, select {
+  font: inherit; padding: 9px 11px; border: 1px solid #d9cdd2; border-radius: 9px; background: #fff; color: var(--ink); width: 100%;
+}
+input:focus, select:focus { border-color: var(--brand); outline: none; box-shadow: 0 0 0 3px rgba(142,22,56,.12); }
+.row { display: flex; gap: 12px; }
+
+/* ---------- cards / layout ---------- */
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); margin-bottom: 18px; }
+.card.flush { padding: 0; overflow: hidden; }
+.card .pad { padding: 16px 18px 4px; }
+.layout-2 { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 24px; align-items: start; }
+.side { position: sticky; top: 120px; }
+.page-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+.section-title { margin-top: 26px; }
+
+/* ---------- flashes ---------- */
+.flashes { display: grid; gap: 8px; margin-bottom: 18px; }
+.flash { padding: 12px 16px; border-radius: 10px; border: 1px solid; font-weight: 500; animation: pop .25s ease-out; }
+.flash-ok { background: var(--green-bg); border-color: var(--green-line); color: var(--green); }
+.flash-error { background: var(--red-bg); border-color: var(--red-line); color: var(--red); }
+.flash-emergency { background: var(--red); border-color: var(--red); color: #fff; }
+.flash-backup { background: #eef3ff; border-color: #c9d6fb; color: #23408e; }
+.flash-backup::before { content: "🔁 "; }
+@keyframes pop { from { transform: translateY(-4px); opacity: 0; } }
+
+/* ---------- status badges (colour + icon + word) ---------- */
+.badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px 4px 7px; border-radius: 999px; font-weight: 700; font-size: .85rem; border: 1px solid; }
+.badge svg { width: 18px; height: 18px; }
+.badge-red { background: var(--red-bg); color: var(--red); border-color: var(--red-line); }
+.badge-amber { background: var(--amber-bg); color: var(--amber); border-color: var(--amber-line); }
+.badge-green { background: var(--green-bg); color: var(--green); border-color: var(--green-line); }
+.badge-big { font-size: 1.1rem; padding: 8px 16px 8px 10px; }
+.badge-big svg { width: 26px; height: 26px; }
+
+.tag { display: inline-flex; align-items: center; gap: 4px; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; padding: 2px 8px; border-radius: 6px; background: #f2ecee; color: var(--ink-2); }
+.tag svg { width: 13px; height: 13px; }
+.tag-emergency { background: var(--red); color: #fff; }
+.tag-backup { background: #e6ecff; color: #23408e; }
+.tag-low { background: var(--red-bg); color: var(--red); }
+.group-pill { display: inline-block; min-width: 42px; text-align: center; font-weight: 800; color: var(--brand); background: var(--brand-soft); border: 1px solid #f1d0da; border-radius: 8px; padding: 2px 8px; }
+.group-pill.light { background: rgba(255,255,255,.16); color: #fff; border-color: rgba(255,255,255,.3); }
+.group-pill.small { min-width: 34px; font-size: .8rem; padding: 0 6px; }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+.dot-green { background: var(--green-fill); }
+.dot-amber { background: var(--amber-fill); }
+.dot-red { background: var(--red); }
+.dot-dashed { border: 2px dashed var(--amber-fill); }
+
+/* ---------- login ---------- */
+.hero { display: grid; grid-template-columns: 1.4fr 1fr; gap: 30px; align-items: center; background: linear-gradient(135deg, #fff 0%, var(--brand-soft) 100%); border: 1px solid var(--line); border-radius: 20px; padding: 34px; box-shadow: var(--shadow); }
+.hero h1 { font-size: 2rem; color: var(--brand); }
+.lead { font-size: 1.05rem; color: var(--ink-2); }
+.steps { list-style: none; padding: 0; margin: 18px 0 0; display: grid; gap: 10px; }
+.steps li { display: flex; gap: 12px; align-items: center; }
+.steps b { width: 28px; height: 28px; border-radius: 50%; background: var(--brand); color: #fff; display: grid; place-items: center; font-size: .85rem; flex-shrink: 0; }
+.hero-art { position: relative; display: grid; place-items: center; min-height: 230px; }
+.hero-drop { width: 120px; height: 120px; color: var(--brand); filter: drop-shadow(0 10px 20px rgba(142,22,56,.3)); }
+.pulse-ring { position: absolute; width: 170px; height: 170px; border-radius: 50%; border: 2px solid rgba(142,22,56,.25); animation: ring 2.4s infinite; top: 10px; }
+@keyframes ring { 0% { transform: scale(.7); opacity: 1; } 100% { transform: scale(1.25); opacity: 0; } }
+.hero-states { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: center; margin-top: 14px; }
+.hero-states .arrow { color: var(--ink-2); }
+.role-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 14px; }
+.role-card { position: relative; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); display: flex; flex-direction: column; border-top: 4px solid var(--brand); }
+.role-card p { color: var(--ink-2); font-size: .9rem; }
+.role-card .org { font-size: .8rem; color: var(--brand); font-weight: 600; }
+.role-card .btn { margin-top: auto; }
+.role-icon { font-size: 2rem; margin-bottom: 6px; }
+.role-donor { border-top-color: #c2185b; }
+.role-patient { border-top-color: #2e7d6b; }
+.role-admin { border-top-color: #5b4a9e; }
+.signed-in { position: absolute; top: 12px; right: 14px; background: var(--green-bg); color: var(--green); border-radius: 50%; width: 26px; height: 26px; display: grid; place-items: center; font-weight: 700; }
+
+/* ---------- hospital ---------- */
+.summary { display: flex; gap: 8px; flex-wrap: wrap; }
+.sum { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 10px; font-size: .88rem; border: 1px solid; }
+.sum svg { width: 18px; height: 18px; }
+.sum b { font-size: 1.1rem; }
+.sum-red { background: var(--red-bg); color: var(--red); border-color: var(--red-line); }
+.sum-amber { background: var(--amber-bg); color: var(--amber); border-color: var(--amber-line); }
+.sum-green { background: var(--green-bg); color: var(--green); border-color: var(--green-line); }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: .8rem; color: var(--ink-2); margin-bottom: 10px; }
+.legend span { display: inline-flex; align-items: center; gap: 4px; }
+.legend .bag { width: 12px; height: 17px; }
+.proc-list { display: grid; gap: 14px; }
+.proc { background: #fff; border: 1px solid var(--line); border-left: 6px solid; border-radius: var(--radius); padding: 16px 18px; box-shadow: var(--shadow); }
+.proc-red { border-left-color: var(--red); }
+.proc-amber { border-left-color: var(--amber-fill); }
+.proc-green { border-left-color: var(--green-fill); }
+.proc-emergency { background: linear-gradient(90deg, #fff6f5, #fff 40%); box-shadow: 0 0 0 2px var(--red-line), var(--shadow); }
+.proc-top { display: flex; justify-content: space-between; gap: 12px; }
+.proc-code { font-size: 1.02rem; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.proc-meta { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; color: var(--ink-2); font-size: .88rem; margin-top: 4px; }
+.proc-group { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.proc-group .group-pill { font-size: 1.15rem; padding: 4px 10px; }
+.proc-group small { color: var(--ink-2); }
+.proc-mid { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 12px 0 8px; }
+.bags { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 6px; }
+.bag { width: 20px; height: 28px; }
+.bag-reserved { fill: var(--green-fill); }
+.bag-booked { fill: var(--amber-fill); }
+.bag-invited { fill: var(--amber-bg); stroke: var(--amber-fill); stroke-width: 1.6; stroke-dasharray: 3 2; }
+.bag-missing { fill: #fff; stroke: var(--red); stroke-width: 1.6; }
+.bar { height: 6px; background: #f1e9ec; border-radius: 99px; overflow: hidden; display: flex; }
+.bar span { display: block; height: 100%; transition: width .4s; }
+.bar-green { background: var(--green-fill); }
+.bar-amber { background: var(--amber-fill); }
+.proc-details { margin-top: 10px; border-top: 1px dashed var(--line); padding-top: 8px; }
+.proc-details summary { cursor: pointer; font-size: .85rem; font-weight: 600; color: var(--ink-2); }
+.donor-rows { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 6px; font-size: .88rem; }
+.donor-rows li { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.lock { width: 14px; height: 14px; color: var(--ink-2); margin-right: 2px; }
+.privacy { display: flex; align-items: center; gap: 6px; font-size: .78rem; color: var(--ink-2); background: #f7f3f5; padding: 6px 10px; border-radius: 8px; }
+.proc-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
+.emergency-card { border: 2px solid var(--red-line); background: linear-gradient(180deg, #fff6f5, #fff); }
+.emergency-card h2 { display: flex; align-items: center; gap: 8px; color: var(--red); }
+.emergency-card h2 svg { width: 24px; height: 24px; }
+.events { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; font-size: .86rem; }
+.events li { display: flex; gap: 10px; }
+.events time { color: var(--ink-2); font-variant-numeric: tabular-nums; min-width: 42px; font-size: .8rem; padding-top: 1px; }
+.ev-emergency span, .ev-no_donors span { color: var(--red); font-weight: 600; }
+.ev-backup_invited span { color: #23408e; }
+.ev-received span, .ev-completed span { color: var(--green); }
+.ev-early_warning span { color: var(--amber); font-weight: 600; }
+
+/* ---------- insights ---------- */
+.kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 20px; }
+.kpi { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; box-shadow: var(--shadow); display: flex; flex-direction: column; }
+.kpi-label { font-size: .85rem; color: var(--ink-2); font-weight: 600; }
+.kpi-value { font-size: 2.6rem; font-weight: 800; line-height: 1.1; margin: 6px 0; color: var(--ink); }
+.kpi-value small { font-size: 1.2rem; }
+.kpi-sub { font-size: .82rem; color: var(--ink-2); }
+.kpi-brand { background: var(--brand); color: #fff; border-color: var(--brand); }
+.kpi-brand .kpi-label, .kpi-brand .kpi-sub, .kpi-brand .kpi-value { color: #fff; }
+.stack-bar { display: flex; height: 34px; border-radius: 10px; overflow: hidden; gap: 2px; margin: 10px 0; }
+.seg { display: grid; place-items: center; color: #fff; font-weight: 700; }
+.seg-green { background: var(--green-fill); }
+.seg-amber { background: var(--amber-fill); color: #3d2600; }
+.seg-red { background: var(--red); }
+.stack-legend { list-style: none; padding: 0; display: flex; gap: 16px; flex-wrap: wrap; font-size: .88rem; }
+.mini-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 14px 0; }
+.mini-stats div { background: var(--brand-soft); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; }
+.mini-stats b { font-size: 1.5rem; color: var(--brand); }
+.mini-stats span { font-size: .8rem; color: var(--ink-2); }
+.method summary { cursor: pointer; font-weight: 600; font-size: .88rem; }
+
+/* ---------- donor ---------- */
+.donor-card { background: linear-gradient(135deg, var(--brand) 0%, #b52a55 100%); color: #fff; border-radius: 20px; padding: 24px; box-shadow: 0 10px 30px rgba(142,22,56,.3); }
+.donor-card h1 { color: #fff; margin: 2px 0; }
+.donor-card-top { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+.eyebrow { font-size: .75rem; text-transform: uppercase; letter-spacing: .08em; opacity: .8; }
+.muted-light { opacity: .8; font-size: .9rem; }
+.big-group { font-size: 2.6rem; font-weight: 800; background: rgba(255,255,255,.15); border: 2px solid rgba(255,255,255,.4); border-radius: 18px; padding: 6px 16px; line-height: 1.1; }
+.donor-elig { display: flex; align-items: center; gap: 8px; margin: 16px 0; padding: 10px 12px; border-radius: 10px; font-weight: 600; flex-wrap: wrap; }
+.donor-elig svg { width: 22px; height: 22px; }
+.donor-elig.ok { background: rgba(255,255,255,.95); color: var(--green); }
+.donor-elig.wait { background: rgba(255,255,255,.95); color: var(--amber); }
+.donor-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.donor-stats div { background: rgba(0,0,0,.14); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; }
+.donor-stats b { font-size: 1.6rem; }
+.donor-stats span { font-size: .78rem; opacity: .9; }
+.can-give { margin-top: 14px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; font-size: .85rem; }
+.invites { display: grid; gap: 14px; }
+.invite { background: #fff; border: 1px solid var(--line); border-left: 6px solid var(--amber-fill); border-radius: var(--radius); padding: 16px 18px; box-shadow: var(--shadow); }
+.invite-accepted { border-left-color: var(--green-fill); }
+.invite-emergency { border-left-color: var(--red); background: #fff8f7; }
+.invite-head { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.invite-status { margin-left: auto; font-size: .8rem; font-weight: 700; color: var(--ink-2); }
+.invite-title { font-size: 1.05rem; margin: 8px 0 2px; }
+.invite-actions { display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+.empty { background: #fff; border: 1px dashed #dccdd3; border-radius: var(--radius); padding: 26px; text-align: center; color: var(--ink-2); }
+
+.benefit-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-bottom: 18px; }
+.benefit { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); }
+.benefit-icon { font-size: 1.8rem; width: 52px; height: 52px; display: grid; place-items: center; background: var(--brand-soft); border-radius: 14px; margin-bottom: 10px; }
+.benefit p { color: var(--ink-2); font-size: .9rem; }
+.checklists { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.checklist { padding: 0; margin: 0; list-style: none; display: grid; gap: 8px; }
+.checklist li { padding-left: 26px; position: relative; font-size: .92rem; }
+.checklist li::before { content: "✓"; position: absolute; left: 0; top: 0; width: 18px; height: 18px; border-radius: 50%; background: var(--green-bg); color: var(--green); font-size: .75rem; display: grid; place-items: center; font-weight: 800; }
+.countdown { text-align: center; }
+.ring { --p: 50; width: 180px; height: 180px; margin: 10px auto; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--brand) calc(var(--p) * 1%), #f1e5e9 0); }
+.ring-inner { width: 146px; height: 146px; border-radius: 50%; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.ring-inner b { font-size: 2.8rem; color: var(--brand); line-height: 1; }
+.ring-inner span { font-size: .85rem; color: var(--ink-2); padding: 0 12px; }
+.countdown-date { font-weight: 700; font-size: 1.1rem; }
+
+/* ---------- patient ---------- */
+.patient-wrap { max-width: 640px; margin: 0 auto; }
+.code-form { display: flex; gap: 10px; margin: 18px 0 6px; }
+.code-form input { font-size: 1.4rem; text-transform: uppercase; text-align: center; letter-spacing: .08em; padding: 12px; }
+.code-form .btn { font-size: 1.1rem; padding: 0 26px; }
+.patient-status { margin: 22px 0 12px; border-radius: 22px; padding: 30px 26px; text-align: center; border: 2px solid; }
+.ps-red { background: var(--red-bg); border-color: var(--red-line); color: var(--red); }
+.ps-amber { background: var(--amber-bg); border-color: var(--amber-line); color: var(--amber); }
+.ps-green, .ps-done { background: var(--green-bg); border-color: var(--green-line); color: var(--green); }
+.ps-icon { width: 76px; height: 76px; }
+.ps-word { font-size: 1rem; text-transform: uppercase; letter-spacing: .14em; font-weight: 800; margin-top: 6px; }
+.patient-status h2 { font-size: 1.8rem; margin: 6px 0 8px; }
+.ps-body { font-size: 1.1rem; color: var(--ink); max-width: 480px; margin: 0 auto 18px; }
+.tracker { list-style: none; padding: 0; margin: 18px auto; display: flex; justify-content: center; gap: 0; max-width: 460px; }
+.tracker li { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: .85rem; color: var(--ink-2); position: relative; }
+.tracker li + li::before { content: ""; position: absolute; top: 16px; right: 50%; width: 100%; height: 3px; background: #ddd2d6; z-index: 0; }
+.tracker li.on + li.on::before { background: currentColor; }
+.tracker span { width: 34px; height: 34px; border-radius: 50%; background: #fff; border: 3px solid #ddd2d6; display: grid; place-items: center; font-weight: 800; z-index: 1; color: var(--ink-2); }
+.tracker li.on { color: inherit; font-weight: 600; }
+.tracker li.on span { background: currentColor; border-color: currentColor; }
+.tracker li.on span { color: inherit; }
+.ps-red .tracker li.on span::after, .ps-amber .tracker li.on span::after, .ps-green .tracker li.on span::after { content: ""; }
+.tracker li.on span { color: #fff; }
+.ps-red .tracker li.on span { background: var(--red); border-color: var(--red); }
+.ps-amber .tracker li.on span { background: var(--amber-fill); border-color: var(--amber-fill); }
+.ps-green .tracker li.on span { background: var(--green-fill); border-color: var(--green-fill); }
+.ps-red .tracker li.on { color: var(--red); }
+.ps-amber .tracker li.on { color: var(--amber); }
+.ps-green .tracker li.on { color: var(--green); }
+.ps-amber .tracker li.on + li.on::before { background: var(--amber-fill); }
+.ps-green .tracker li.on + li.on::before { background: var(--green-fill); }
+.ps-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin: 0; text-align: left; }
+.ps-facts div { background: rgba(255,255,255,.75); border-radius: 12px; padding: 10px 12px; }
+.ps-facts dt { font-size: .75rem; color: var(--ink-2); }
+.ps-facts dd { margin: 0; font-weight: 700; color: var(--ink); }
+
+.color-guide { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.color-guide li { display: flex; gap: 12px; align-items: flex-start; padding: 12px; border-radius: 12px; border: 1px solid; }
+.color-guide svg { width: 28px; height: 28px; }
+.color-guide p { margin: 0; color: var(--ink); }
+.cg-red { background: var(--red-bg); border-color: var(--red-line); color: var(--red); }
+.cg-amber { background: var(--amber-bg); border-color: var(--amber-line); color: var(--amber); }
+.cg-green { background: var(--green-bg); border-color: var(--green-line); color: var(--green); }
+.faq { border-bottom: 1px solid var(--line); padding: 10px 0; }
+.faq summary { cursor: pointer; font-weight: 600; }
+.faq p { margin: 8px 0 0; color: var(--ink-2); }
+.table-scroll { overflow-x: auto; }
+.compat { border-collapse: collapse; width: 100%; font-size: .85rem; text-align: center; }
+.compat th, .compat td { padding: 6px 4px; border: 1px solid var(--line); }
+.compat thead th { background: var(--brand-soft); color: var(--brand); }
+.compat tbody th { background: #faf5f7; }
+.compat .yes { background: var(--green-bg); color: var(--green); font-weight: 800; }
+.compat .no { color: #c9bcc1; }
+
+/* ---------- admin ---------- */
+.stock-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 14px; }
+.stock-tile { border: 1px solid var(--line); border-radius: 12px; padding: 12px; background: #fff; }
+.stock-tile.low { border-color: var(--red-line); background: #fffafa; }
+.stock-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.stock-head .group-pill { font-size: 1.1rem; }
+.stock-split { display: flex; justify-content: space-between; font-size: .78rem; color: var(--ink-2); margin-bottom: 6px; }
+.table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.table th { text-align: left; font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; color: var(--ink-2); background: #faf5f7; padding: 10px 14px; }
+.table td { padding: 10px 14px; border-top: 1px solid var(--line); vertical-align: middle; }
+.table.compact td, .table.compact th { padding: 7px 10px; }
+.ok-text { color: var(--green); font-weight: 600; font-size: .85rem; }
+.wait-text { color: var(--amber); font-size: .82rem; }
+.authority { display: flex; gap: 12px; align-items: flex-start; background: #eef3ff; border: 1px solid #c9d6fb; color: #23408e; border-radius: 12px; padding: 14px 16px; margin-bottom: 18px; }
+.authority svg { width: 24px; height: 24px; }
+.authority p { margin: 0; font-weight: 500; }
+
+/* ---------- footer ---------- */
+.footer { border-top: 1px solid var(--line); background: #fff; font-size: .8rem; color: var(--ink-2); }
+.footer-inner { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-top: 12px; padding-bottom: 12px; flex-wrap: wrap; }
+.footer form { margin: 0; }
+
+/* Devanagari: letter-spacing breaks conjuncts, so drop it in Hindi */
+.lang-hi .tag, .lang-hi .ps-word, .lang-hi .eyebrow, .lang-hi .table th, .lang-hi h1 { letter-spacing: 0; text-transform: none; }
+
+/* ---------- responsive ---------- */
+@media (max-width: 1000px) {
+  .layout-2 { grid-template-columns: 1fr; }
+  .side { position: static; }
+  .role-grid { grid-template-columns: repeat(2, 1fr); }
+  .stock-grid { grid-template-columns: repeat(4, 1fr); }
+}
+@media (max-width: 720px) {
+  h1 { font-size: 1.35rem; }
+  .hero { grid-template-columns: 1fr; padding: 22px; }
+  .hero h1 { font-size: 1.5rem; }
+  .hero-art { min-height: 180px; order: -1; }
+  .hero-drop { width: 80px; height: 80px; }
+  .pulse-ring { width: 120px; height: 120px; }
+  .role-grid { grid-template-columns: 1fr; }
+  .kpis { grid-template-columns: 1fr; }
+  .stock-grid { grid-template-columns: repeat(2, 1fr); }
+  .benefit-grid, .checklists { grid-template-columns: 1fr; }
+  .row { flex-direction: column; gap: 0; }
+  .topbar-inner { gap: 8px; }
+  .live-dot { display: none; }
+  .donor-stats b { font-size: 1.3rem; }
+  .big-group { font-size: 2rem; }
+  .patient-status { padding: 22px 16px; }
+  .patient-status h2 { font-size: 1.45rem; }
+  .mini-stats { grid-template-columns: 1fr; }
+  .table th:nth-child(4), .table td:nth-child(4) { display: none; }
+  .table.keep-cols th:nth-child(4), .table.keep-cols td:nth-child(4) { display: table-cell; }
+}
+
+/* ======================================================================
+   v2: login, sign-up, platelets, organizations, appointments
+   ====================================================================== */
+.btn.wide { width: 100%; }
+.tag-rbc { background: var(--brand-soft); color: var(--brand); }
+.tag-platelets { background: #fff6cc; color: #7a5b00; }
+.tag-org { background: #e9f6f2; color: #1d6b57; text-transform: none; letter-spacing: 0; }
+.tag-new { background: #eef3ff; color: #23408e; text-transform: none; letter-spacing: 0; }
+
+/* login */
+.login-hero { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+.login-intro { background: linear-gradient(135deg, #fff 0%, var(--brand-soft) 100%); border: 1px solid var(--line); border-radius: 20px; padding: 30px; box-shadow: var(--shadow); }
+.login-intro h1 { font-size: 1.9rem; color: var(--brand); }
+.login-intro .hero-states { justify-content: flex-start; margin: 14px 0 18px; }
+.dept-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.dept-list li { display: flex; gap: 12px; align-items: center; background: rgba(255,255,255,.75); border-radius: 12px; padding: 10px 12px; }
+.dept-list li > span { font-size: 1.5rem; width: 36px; text-align: center; }
+.dept-list b { display: block; }
+.dept-list small { color: var(--ink-2); }
+.login-card { border-top: 4px solid var(--brand); }
+.login-card h2 { font-size: 1.4rem; }
+.signup-links { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--line); }
+.signup-links a { font-weight: 600; text-decoration: none; padding: 10px 12px; border-radius: 10px; background: var(--brand-soft); }
+.signup-links a:hover { background: #f6dbe3; }
+.code-form.tight { margin: 8px 0 0; }
+.code-form.tight input { font-size: 1.1rem; padding: 10px; }
+.continue-row { display: flex; gap: 10px; flex-wrap: wrap; }
+.demo-accounts summary { cursor: pointer; list-style: none; }
+.demo-accounts summary::-webkit-details-marker { display: none; }
+.demo-accounts summary h2 { display: inline; }
+.demo-accounts summary::after { content: " ▾"; color: var(--ink-2); }
+code { background: #f6f0f2; border-radius: 6px; padding: 2px 6px; font-size: .88em; }
+
+/* sign-up */
+.narrow { max-width: 720px; margin: 0 auto; }
+.back { display: inline-block; margin-bottom: 10px; text-decoration: none; font-weight: 600; }
+.flow-steps { list-style: none; padding: 0; margin: 14px 0 20px; display: flex; gap: 6px; flex-wrap: wrap; }
+.flow-steps li { display: flex; align-items: center; gap: 6px; padding: 6px 12px 6px 6px; border-radius: 999px; background: #f2ecee; color: var(--ink-2); font-size: .85rem; font-weight: 600; }
+.flow-steps b { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: #fff; font-size: .75rem; }
+.flow-steps li.on { background: var(--brand); color: #fff; }
+.flow-steps li.on b { color: var(--brand); }
+.check { display: flex; gap: 10px; align-items: flex-start; margin: 6px 0 14px; cursor: pointer; }
+.check input { width: 20px; height: 20px; margin-top: 2px; flex-shrink: 0; accent-color: var(--brand); }
+.org-benefits { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 14px 0 18px; }
+.org-benefits div { background: #e9f6f2; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 4px; font-size: .88rem; color: #1d4f42; }
+.org-benefits b { font-size: 1.4rem; }
+
+/* donate page */
+.choice { border: 0; padding: 0; margin: 0 0 12px; display: grid; gap: 10px; }
+.choice legend { font-size: .82rem; font-weight: 600; color: var(--ink-2); margin-bottom: 6px; }
+.choice-card { display: flex; gap: 12px; align-items: flex-start; border: 2px solid var(--line); border-radius: 12px; padding: 12px; cursor: pointer; }
+.choice-card:has(input:checked) { border-color: var(--brand); background: var(--brand-soft); }
+.choice-card input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--brand); flex-shrink: 0; }
+.choice-card span { display: flex; flex-direction: column; gap: 2px; }
+.choice-card small { color: var(--ink-2); }
+.choice-card em { font-style: normal; font-size: .85rem; }
+.appt-card { border-radius: var(--radius); padding: 20px; border: 2px solid; margin-bottom: 18px; }
+.appt-card.appt-requested { background: var(--amber-bg); border-color: var(--amber-line); }
+.appt-card.appt-scheduled { background: var(--green-bg); border-color: var(--green-line); }
+.appt-card h2 { margin-top: 10px; font-size: 1.3rem; }
+.appt-when { font-size: 1.4rem; font-weight: 800; color: var(--green); margin: 4px 0 8px; }
+.appt-list { display: grid; gap: 8px; }
+.appt-row, .camp-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: .9rem; }
+.camp-row > div { flex: 1; min-width: 180px; }
+.appt-badge { font-size: .75rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: #f2ecee; color: var(--ink-2); white-space: nowrap; }
+.appt-b-requested, .camp-requested { background: var(--amber-bg); color: var(--amber); }
+.appt-b-scheduled, .appt-b-donated, .appt-b-approved { background: var(--green-bg); color: var(--green); }
+.appt-b-not_eligible, .appt-b-rejected, .appt-b-no_show { background: var(--red-bg); color: var(--red); }
+.appt-banner { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 14px; padding: 14px 16px; border-radius: var(--radius); text-decoration: none; color: var(--ink); border: 2px solid; }
+.appt-banner .go { margin-left: auto; font-weight: 800; color: var(--brand); }
+.appt-banner.appt-cta { background: #fff; border-color: #f1d0da; border-style: dashed; }
+.appt-banner.appt-requested { background: var(--amber-bg); border-color: var(--amber-line); }
+.appt-banner.appt-scheduled { background: var(--green-bg); border-color: var(--green-line); }
+.camp-mini { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.camp-mini li { display: flex; flex-direction: column; font-size: .88rem; padding-bottom: 8px; border-bottom: 1px dashed var(--line); }
+.camp-mini li:last-child { border-bottom: 0; }
+.donor-elig.slim { margin-top: -8px; padding: 8px 12px; font-size: .9rem; }
+
+/* hospital forms */
+.seg-toggle { display: flex; background: #f2ecee; border-radius: 10px; padding: 3px; margin-bottom: 12px; }
+.seg-toggle label { flex: 1; cursor: pointer; position: relative; }
+.seg-toggle input { position: absolute; opacity: 0; pointer-events: none; width: 1px; height: 1px; margin: 0; left: 0; top: 0; }
+.seg-toggle span { display: block; text-align: center; padding: 8px; border-radius: 8px; font-weight: 600; font-size: .9rem; color: var(--ink-2); }
+.seg-toggle input:checked + span { background: #fff; color: var(--brand); box-shadow: 0 1px 4px rgba(60,10,25,.12); }
+.seg-toggle input:focus-visible + span { outline: 3px solid #f0a8bb; }
+.emergency-card .seg-toggle { background: #fbe1df; }
+
+/* organization */
+.kpis-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.kpis-4 .kpi-value { font-size: 2.1rem; }
+.invite-member { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--line); }
+.invite-member .field { margin: 0; min-width: 200px; }
+.org-code { font-size: 1.8rem; font-weight: 800; letter-spacing: .12em; color: var(--brand); background: var(--brand-soft); border: 2px dashed #e7b3c3; border-radius: 12px; padding: 10px 16px; text-align: center; margin: 6px 0 10px; }
+.org-code-card.wide-card { display: flex; justify-content: space-between; gap: 16px; align-items: center; flex-wrap: wrap; }
+.org-code-card.wide-card .org-code { margin: 0; }
+
+/* blood bank */
+.stock-title { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+.stock-title .tag { font-size: .85rem; }
+.approve-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 10px 0 6px; }
+.approve-row input, .approve-row select { width: auto; padding: 6px 8px; }
+.camp-req { display: flex; flex-direction: column; gap: 2px; padding: 10px 0; border-bottom: 1px dashed var(--line); }
+.camp-req:last-child { border-bottom: 0; }
+.new-donor { display: flex; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px dashed var(--line); }
+.new-donor > span:nth-child(2) { flex: 1; }
+.new-donor form { margin: 0; }
+.mini-stats { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+.lang-hi .org-code, .lang-hi .flow-steps li { letter-spacing: 0; }
+
+@media (max-width: 1000px) {
+  .login-hero { grid-template-columns: 1fr; }
+  .login-cards { order: -1; }
+  .kpis-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 720px) {
+  .subnav-inner { padding: 0 8px; gap: 0; }
+  .subnav a { padding: 10px 9px; font-size: .84rem; }
+  .login-intro { padding: 20px; }
+  .login-intro h1 { font-size: 1.4rem; }
+  .org-benefits { grid-template-columns: 1fr; }
+  .flow-steps li { font-size: .78rem; }
+}
+
+:root { color-scheme: light; }
+.app-note { font-size: .78rem; color: var(--ink-2); text-align: center; margin-top: 8px; }
+
+</style>
+</head>
+<body class="lang-en">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 2.5S5 11 5 15.5a7 7 0 0 0 14 0C19 11 12 2.5 12 2.5z" fill="currentColor"></path></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 1.8 20.5h20.4L12 3z" fill="currentColor"></path><path d="M12 9.5v5M12 17.3v.2" stroke="#fff" stroke-width="2.2" stroke-linecap="round"></path></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor"></circle><path d="M12 6.5V12l3.5 2.2" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"></path></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor"></circle><path d="m7 12.3 3.3 3.2L17 8.8" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
+  <symbol id="i-bag" viewBox="0 0 20 28"><rect x="8" y="0.5" width="4" height="4" rx="1"></rect><rect x="1.5" y="4" width="17" height="22" rx="5"></rect></symbol>
+  <symbol id="i-siren" viewBox="0 0 24 24"><path d="M6 18v-6a6 6 0 0 1 12 0v6" fill="currentColor"></path><rect x="3" y="18" width="18" height="3.5" rx="1" fill="currentColor"></rect><path d="M12 2v2.5M3.5 5.5l1.8 1.8M20.5 5.5l-1.8 1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2.5" fill="currentColor"></rect><path d="M8 10V7.5a4 4 0 0 1 8 0V10" stroke="currentColor" stroke-width="2.2" fill="none"></path></symbol>
+</svg>
+<div id="app"><header class="topbar"><div class="topbar-inner">
+    <a class="brand" href="file:///C:/Users/praya/AppData/Local/Claude-Data/claude_pzs8sxrjxfjjc/scratch-workspaces/ec1e73e6-829d-4382-9ce5-5ac727a2dc7e/4a57cab6-c689-4ee6-974c-f5d394cf1431/scratch-2026-12-17-101305/bloodlink/mobile/index.html#" data-go=""><svg class="brand-drop"><use href="#i-drop"></use></svg><span>BloodLink</span></a>
+    
+    <div class="topbar-actions">
+      <div class="lang-toggle" role="group" aria-label="Language">
+        <a href="file:///C:/Users/praya/AppData/Local/Claude-Data/claude_pzs8sxrjxfjjc/scratch-workspaces/ec1e73e6-829d-4382-9ce5-5ac727a2dc7e/4a57cab6-c689-4ee6-974c-f5d394cf1431/scratch-2026-12-17-101305/bloodlink/mobile/index.html#" data-lang="en" class="on">English</a>
+        <a href="file:///C:/Users/praya/AppData/Local/Claude-Data/claude_pzs8sxrjxfjjc/scratch-workspaces/ec1e73e6-829d-4382-9ce5-5ac727a2dc7e/4a57cab6-c689-4ee6-974c-f5d394cf1431/scratch-2026-12-17-101305/bloodlink/mobile/index.html#" data-lang="hi" class="">हिन्दी</a>
+      </div>
+      
+      
+    </div></div>
+    
+  </header><main class="wrap"><section class="login-hero">
+    <div class="login-intro">
+      <h1>Others find blood in an emergency. BloodLink stops the emergency before it starts.</h1><p class="lead">Proactive blood readiness for planned surgeries, deliveries and transfusions.</p>
+      <div class="hero-states">
+        <span class="badge badge-red"><svg><use href="#i-alert"></use></svg>Red</span><span class="arrow">→</span>
+        <span class="badge badge-amber"><svg><use href="#i-clock"></use></svg>Amber</span><span class="arrow">→</span>
+        <span class="badge badge-green"><svg><use href="#i-check"></use></svg>Green</span>
+      </div>
+      <ul class="dept-list"><li><span>🏥</span><div><b>Hospital Staff</b><small>Plan procedures, see readiness, raise emergency alerts</small></div></li><li><span>🧪</span><div><b>Blood Bank Admin</b><small>Stock, donation approvals, camps and safety rules</small></div></li><li><span>🩸</span><div><b>Blood Donor</b><small>Book a donation slot and answer nearby requests</small></div></li><li><span>🤝</span><div><b>Organization</b><small>NGOs, colleges &amp; companies: rally members, host camps</small></div></li><li><span>👪</span><div><b>Patient / Family</b><small>Check if blood is ready using your Patient Code</small></div></li></ul>
+    </div>
+    <div class="login-cards">
+      <form class="card login-card" data-form="login">
+        <h2>Log in</h2><p class="small muted">One login for every department — you'll go straight to your own page.</p>
+        <label class="field"><span>Username</span><input id="username" name="username" value="" autocomplete="username" autocapitalize="none" required=""></label>
+        <label class="field"><span>Password</span><input id="password" name="password" type="password" autocomplete="current-password" required=""></label>
+        <button class="btn btn-primary wide" type="submit">Log in →</button>
+        <div class="signup-links"><a href="file:///C:/Users/praya/AppData/Local/Claude-Data/claude_pzs8sxrjxfjjc/scratch-workspaces/ec1e73e6-829d-4382-9ce5-5ac727a2dc7e/4a57cab6-c689-4ee6-974c-f5d394cf1431/scratch-2026-12-17-101305/bloodlink/mobile/index.html#signup-donor">🩸 New donor? Sign up</a><a href="file:///C:/Users/praya/AppData/Local/Claude-Data/claude_pzs8sxrjxfjjc/scratch-workspaces/ec1e73e6-829d-4382-9ce5-5ac727a2dc7e/4a57cab6-c689-4ee6-974c-f5d394cf1431/scratch-2026-12-17-101305/bloodlink/mobile/index.html#signup-org">🤝 Register an organization</a></div>
+      </form>
+      <form class="card" id="patient-login" data-form="patient-login">
+        <h2>👪 Patient or family?</h2><p class="small muted">No account needed — enter the Patient Code from the hospital.</p>
+        <div class="code-form tight"><input name="code" placeholder="BL-101" aria-label="Patient code" autocomplete="off" autocapitalize="characters" required="">
+          <button class="btn btn-primary" type="submit">Check</button></div>
+      </form>
+    </div>
+  </section>
+  
+  <details class="card demo-accounts" open=""><summary><h2>Demo accounts</h2></summary>
+    <p class="small muted">Tap “Use” to fill the login form. All data is fictional.</p>
+    <div class="table-scroll"><table class="table compact keep-cols">
+      <thead><tr><th>Department</th><th>Username</th><th>Password</th><th></th></tr></thead>
+      <tbody><tr><td>🏥 Hospital Staff<br><span class="muted small">City General Hospital</span></td>
+        <td><code>hospital</code></td><td><code>hospital123</code></td>
+        <td><button type="button" class="btn-ghost small" data-act="fill" data-u="hospital" data-p="hospital123">Use</button></td></tr><tr><td>🧪 Blood Bank Admin<br><span class="muted small">Central Blood Bank</span></td>
+        <td><code>bloodbank</code></td><td><code>bank123</code></td>
+        <td><button type="button" class="btn-ghost small" data-act="fill" data-u="bloodbank" data-p="bank123">Use</button></td></tr><tr><td>🩸 Blood Donor<br><span class="muted small">Arjun Mehta</span></td>
+        <td><code>arjun</code></td><td><code>donor123</code></td>
+        <td><button type="button" class="btn-ghost small" data-act="fill" data-u="arjun" data-p="donor123">Use</button></td></tr><tr><td>🩸 Blood Donor<br><span class="muted small">Kabir Singh</span></td>
+        <td><code>kabir</code></td><td><code>donor123</code></td>
+        <td><button type="button" class="btn-ghost small" data-act="fill" data-u="kabir" data-p="donor123">Use</button></td></tr><tr><td>🩸 Blood Donor<br><span class="muted small">Priya Sharma</span></td>
+        <td><code>priya</code></td><td><code>donor123</code></td>
+        <td><button type="button" class="btn-ghost small" data-act="fill" data-u="priya" data-p="donor123">Use</button></td></tr><tr><td>🩸 Blood Donor<br><span class="muted small">Neha Verma</span></td>
+        <td><code>neha</code></td><td><code>donor123</code></td>
+        <td><button type="button" class="btn-ghost small" data-act="fill" data-u="neha" data-p="donor123">Use</button></td></tr><tr><td>🤝 Organization<br><span class="muted small">Seva Youth Club</span></td>
+        <td><code>seva</code></td><td><code>org123</code></td>
+        <td><button type="button" class="btn-ghost small" data-act="fill" data-u="seva" data-p="org123">Use</button></td></tr><tr><td>🤝 Organization<br><span class="muted small">TechNova Pvt Ltd (CSR)</span></td>
+        <td><code>technova</code></td><td><code>org123</code></td>
+        <td><button type="button" class="btn-ghost small" data-act="fill" data-u="technova" data-p="org123">Use</button></td></tr></tbody>
+    </table></div>
+    <p class="small muted">Every demo donor logs in with their first name (e.g. kabir, meera, dev) and password donor123.</p>
+  </details>
+  <p class="app-note">Runs fully offline — data and the accounts you create stay on this device.</p></main><footer class="footer"><div class="wrap footer-inner"><span>⚠ Prototype with fictional data. Alerts are simulated. Red cell and platelet matching rules are simplified.</span>
+  <button class="btn-ghost small" data-act="reset">↺ Reset demo</button></div></footer></div>
+
+<script>
+{
+// ======================================================================
+// BloodLink — offline edition. Same rules as engine.py, in JavaScript.
+// Every department shares one state object saved in this browser.
+// Built into ../index.html by ../build.py (strings come from i18n.py).
+// ======================================================================
+const GROUPS = ["O-", "O+", "A-", "A+", "B-", "B+", "AB-", "AB+"];
+const COMPONENTS = ["rbc", "platelets"];
+const KINDS = ["surgery", "delivery", "transfusion"];
+const ORG_KINDS = ["ngo", "college", "company", "community"];
+const TIME_SLOTS = ["09:00", "10:00", "11:00", "12:00", "14:00", "15:00", "16:00", "17:00"];
+const DEFAULTS = { min_age: 18, max_age: 65, min_weight: 45, gap_men: 90, gap_women: 120, platelet_min_weight: 50, gap_platelets: 14 };
+const MIN_INVITE = 12, MIN_STATUS = 4, MIN_WARNING = 30;
+const KEY = "bloodlink-demo-v2";
+const ICON = { hospital: "🏥", donor: "🩸", patient: "👪", admin: "🧪", org: "🤝" };
+const HOME = { hospital: "hospital", donor: "donor", patient: "patient", admin: "admin", org: "org" };
+const STR = {
+"tagline": [
+"Others find blood in an emergency. BloodLink stops the emergency before it starts.",
+"दूसरे इमरजेंसी में खून ढूँढते हैं। BloodLink इमरजेंसी आने से पहले ही उसे रोक देता है।"
+],
+"subtag": [
+"Proactive blood readiness for planned surgeries, deliveries and transfusions.",
+"पहले से तय सर्जरी, डिलीवरी और ट्रांसफ़्यूज़न के लिए समय से पहले खून की तैयारी।"
+],
+"disclaimer": [
+"Prototype with fictional data. Alerts are simulated. Red cell and platelet matching rules are simplified.",
+"काल्पनिक डेटा वाला प्रोटोटाइप। अलर्ट सिम्युलेटेड हैं। लाल रक्त कोशिका और प्लेटलेट मिलान के नियम सरल रखे गए हैं।"
+],
+"reset_demo": [
+"Reset demo",
+"डेमो रीसेट करें"
+],
+"reset_done": [
+"Demo data restored.",
+"डेमो डेटा फिर से लोड हो गया।"
+],
+"logout": [
+"Log out",
+"लॉग आउट"
+],
+"switch_role": [
+"Switch role",
+"भूमिका बदलें"
+],
+"live": [
+"Live",
+"लाइव"
+],
+"live_hint": [
+"Updates automatically when any role makes a change",
+"किसी भी भूमिका के बदलाव पर अपने-आप अपडेट होता है"
+],
+"choose_role": [
+"Choose how you want to sign in",
+"आप किस रूप में साइन इन करना चाहते हैं"
+],
+"demo_note": [
+"Demo login — no password needed. Open roles in separate tabs to watch them update each other live.",
+"डेमो लॉगिन — पासवर्ड की ज़रूरत नहीं। अलग-अलग टैब में भूमिकाएँ खोलें और उन्हें एक-दूसरे को लाइव अपडेट करते देखें।"
+],
+"enter_as": [
+"Enter as",
+"इस रूप में जाएँ"
+],
+"sign_in_as": [
+"Sign in as",
+"साइन इन करें:"
+],
+"how_it_works": [
+"How it works",
+"यह कैसे काम करता है"
+],
+"hiw_1": [
+"Hospital logs a planned procedure days ahead",
+"अस्पताल कुछ दिन पहले ही तय प्रक्रिया दर्ज करता है"
+],
+"hiw_2": [
+"BloodLink reserves stock and invites the nearest compatible donors",
+"BloodLink स्टॉक रिज़र्व करता है और नज़दीकी अनुकूल डोनरों को बुलाता है"
+],
+"hiw_3": [
+"Blood bank tests the unit — status turns Green",
+"ब्लड बैंक यूनिट जाँचता है — स्थिति हरी हो जाती है"
+],
+"role_hospital": [
+"Hospital Staff",
+"अस्पताल स्टाफ़"
+],
+"role_donor": [
+"Blood Donor",
+"रक्तदाता"
+],
+"role_patient": [
+"Patient / Family",
+"मरीज़ / परिवार"
+],
+"role_admin": [
+"Blood Bank Admin",
+"ब्लड बैंक एडमिन"
+],
+"role_hospital_desc": [
+"Plan procedures, see readiness, raise emergency alerts",
+"प्रक्रियाएँ प्लान करें, तैयारी देखें, इमरजेंसी अलर्ट भेजें"
+],
+"role_donor_desc": [
+"Book a donation slot and answer nearby requests",
+"डोनेशन स्लॉट बुक करें और नज़दीकी अनुरोधों का जवाब दें"
+],
+"role_patient_desc": [
+"Check if blood is ready using your Patient Code",
+"पेशेंट कोड से देखें कि खून तैयार है या नहीं"
+],
+"role_admin_desc": [
+"Stock, donation approvals, camps and safety rules",
+"स्टॉक, डोनेशन मंज़ूरी, कैंप और सुरक्षा नियम"
+],
+"hospital_name": [
+"City General Hospital (fictional)",
+"सिटी जनरल अस्पताल (काल्पनिक)"
+],
+"bank_name": [
+"Central Blood Bank (fictional)",
+"सेंट्रल ब्लड बैंक (काल्पनिक)"
+],
+"pick_donor": [
+"Choose a demo donor",
+"डेमो डोनर चुनें"
+],
+"nav_dashboard": [
+"Dashboard",
+"डैशबोर्ड"
+],
+"nav_insights": [
+"Hospital Insights",
+"अस्पताल इनसाइट्स"
+],
+"nav_health": [
+"Health Benefits & Tips",
+"स्वास्थ्य लाभ और सुझाव"
+],
+"nav_status": [
+"Check Status",
+"स्थिति देखें"
+],
+"nav_guide": [
+"Guide & FAQ",
+"गाइड और सवाल-जवाब"
+],
+"nav_stock": [
+"Stock",
+"स्टॉक"
+],
+"nav_rules": [
+"Safety rules",
+"सुरक्षा नियम"
+],
+"status_red": [
+"Shortfall",
+"कमी"
+],
+"status_amber": [
+"Donors booked",
+"डोनर बुक"
+],
+"status_green": [
+"Blood reserved",
+"खून रिज़र्व"
+],
+"status_red_short": [
+"Red",
+"लाल"
+],
+"status_amber_short": [
+"Amber",
+"पीला"
+],
+"status_green_short": [
+"Green",
+"हरा"
+],
+"kind_surgery": [
+"Surgery",
+"सर्जरी"
+],
+"kind_delivery": [
+"Delivery",
+"डिलीवरी"
+],
+"kind_transfusion": [
+"Transfusion",
+"ट्रांसफ़्यूज़न"
+],
+"kind_emergency": [
+"Emergency",
+"इमरजेंसी"
+],
+"upcoming": [
+"Upcoming planned procedures",
+"आने वाली तय प्रक्रियाएँ"
+],
+"upcoming_sub": [
+"Sorted by priority: emergencies first, then earliest date.",
+"प्राथमिकता के अनुसार: पहले इमरजेंसी, फिर सबसे पहली तारीख़।"
+],
+"summary_red": [
+"need action",
+"पर ध्यान चाहिए"
+],
+"summary_amber": [
+"donors booked",
+"डोनर बुक"
+],
+"summary_green": [
+"ready",
+"तैयार"
+],
+"units": [
+"units",
+"यूनिट"
+],
+"unit": [
+"unit",
+"यूनिट"
+],
+"units_of": [
+"{a} of {b} units reserved",
+"{b} में से {a} यूनिट रिज़र्व"
+],
+"legend_reserved": [
+"Reserved",
+"रिज़र्व"
+],
+"legend_booked": [
+"Donor booked",
+"डोनर बुक"
+],
+"legend_invited": [
+"Invited",
+"आमंत्रित"
+],
+"legend_missing": [
+"Missing",
+"कमी"
+],
+"today": [
+"Today",
+"आज"
+],
+"tomorrow": [
+"Tomorrow",
+"कल"
+],
+"in_days": [
+"in {n} days",
+"{n} दिन में"
+],
+"days_ago": [
+"{n} days ago",
+"{n} दिन पहले"
+],
+"past": [
+"past date",
+"बीती तारीख़"
+],
+"donors": [
+"Donors",
+"डोनर"
+],
+"no_donors_yet": [
+"No donors invited",
+"कोई डोनर आमंत्रित नहीं"
+],
+"hidden_donor": [
+"Donor {id} · {km} km · details hidden until they accept",
+"डोनर {id} · {km} कि.मी. · स्वीकार करने तक जानकारी छिपी"
+],
+"inv_invited": [
+"Invited",
+"आमंत्रित"
+],
+"inv_accepted": [
+"Accepted",
+"स्वीकार"
+],
+"inv_received": [
+"Received & tested",
+"प्राप्त और जाँचा गया"
+],
+"inv_declined": [
+"Declined",
+"अस्वीकार"
+],
+"inv_cancelled": [
+"Cancelled",
+"रद्द"
+],
+"inv_withdrawn": [
+"No longer needed",
+"अब ज़रूरत नहीं"
+],
+"backup_tag": [
+"Backup",
+"बैकअप"
+],
+"from_stock": [
+"From shelf",
+"स्टॉक से"
+],
+"from_donor": [
+"Directed donation",
+"सीधा डोनेशन"
+],
+"mark_done": [
+"Mark procedure done",
+"प्रक्रिया पूरी करें"
+],
+"done_ok": [
+"{code} marked done. Units released from the shelf.",
+"{code} पूरी हुई। यूनिट स्टॉक से निकाल दी गईं।"
+],
+"add_procedure": [
+"Plan a procedure",
+"प्रक्रिया प्लान करें"
+],
+"patient_name": [
+"Patient name",
+"मरीज़ का नाम"
+],
+"procedure_type": [
+"Type",
+"प्रकार"
+],
+"date": [
+"Date",
+"तारीख़"
+],
+"blood_group": [
+"Blood group",
+"ब्लड ग्रुप"
+],
+"units_needed": [
+"Units needed",
+"ज़रूरी यूनिट"
+],
+"add_btn": [
+"Add & start matching",
+"जोड़ें और मिलान शुरू करें"
+],
+"added_ok": [
+"Added {code}. Stock reserved and donors invited automatically.",
+"{code} जोड़ा गया। स्टॉक रिज़र्व और डोनर अपने-आप आमंत्रित।"
+],
+"emergency_title": [
+"Emergency alert",
+"इमरजेंसी अलर्ट"
+],
+"emergency_sub": [
+"Jumps to the front of the queue and grabs any compatible unit on the shelf.",
+"कतार में सबसे आगे जाता है और स्टॉक की कोई भी अनुकूल यूनिट तुरंत लेता है।"
+],
+"emergency_btn": [
+"Send emergency alert",
+"इमरजेंसी अलर्ट भेजें"
+],
+"emergency_ok": [
+"Emergency {code} raised. Compatible stock grabbed and nearest donors alerted.",
+"इमरजेंसी {code} भेजा गया। अनुकूल स्टॉक लिया गया और नज़दीकी डोनरों को अलर्ट भेजा गया।"
+],
+"privacy_note": [
+"Privacy: donor names and phone numbers appear only after the donor accepts.",
+"निजता: डोनर का नाम और फ़ोन नंबर उनके स्वीकार करने के बाद ही दिखता है।"
+],
+"activity": [
+"Live activity",
+"लाइव गतिविधि"
+],
+"no_activity": [
+"Nothing yet.",
+"अभी कुछ नहीं।"
+],
+"patient_code": [
+"Patient code",
+"पेशेंट कोड"
+],
+"share_code": [
+"Share code {code} with the family",
+"परिवार को कोड {code} दें"
+],
+"bad_input": [
+"Please check the form and try again.",
+"कृपया फ़ॉर्म जाँचें और फिर कोशिश करें।"
+],
+"ev_created": [
+"{code}: planned, {units} × {group} {component}",
+"{code}: प्लान हुआ, {units} × {group} {component}"
+],
+"ev_emergency": [
+"{code}: EMERGENCY raised, {units} × {group} {component}",
+"{code}: इमरजेंसी, {units} × {group} {component}"
+],
+"ev_auto_invited": [
+"{code}: {n} nearest donor(s) invited automatically",
+"{code}: {n} नज़दीकी डोनर अपने-आप आमंत्रित"
+],
+"ev_backup_invited": [
+"{code}: {n} backup donor(s) invited automatically",
+"{code}: {n} बैकअप डोनर अपने-आप आमंत्रित"
+],
+"ev_no_donors": [
+"{code}: no free eligible donor for {n} unit(s) — call the blood bank",
+"{code}: {n} यूनिट के लिए कोई पात्र डोनर नहीं — ब्लड बैंक से बात करें"
+],
+"ev_withdrawn": [
+"{code}: {n} invitation(s) withdrawn — no longer needed",
+"{code}: {n} निमंत्रण वापस — अब ज़रूरत नहीं"
+],
+"ev_status": [
+"{code}: {old} → {new}",
+"{code}: {old} → {new}"
+],
+"ev_early_warning": [
+"{code}: early warning — shortfall flagged {days} days ahead",
+"{code}: पहले से चेतावनी — {days} दिन पहले कमी पकड़ी गई"
+],
+"ev_donor_accepted": [
+"{code}: a donor accepted",
+"{code}: एक डोनर ने स्वीकार किया"
+],
+"ev_donor_declined": [
+"{code}: a donor declined",
+"{code}: एक डोनर ने मना किया"
+],
+"ev_donor_cancelled": [
+"{code}: a donor cancelled their booking",
+"{code}: एक डोनर ने बुकिंग रद्द की"
+],
+"ev_received": [
+"{code}: {group} {component} unit received & tested — reserved",
+"{code}: {group} {component} यूनिट प्राप्त और जाँची गई — रिज़र्व"
+],
+"ev_stock": [
+"Blood bank updated stock: {changes}",
+"ब्लड बैंक ने स्टॉक बदला: {changes}"
+],
+"ev_completed": [
+"{code}: procedure done",
+"{code}: प्रक्रिया पूरी"
+],
+"ev_settings": [
+"Eligibility rules updated",
+"पात्रता नियम बदले गए"
+],
+"new_status": [
+"new",
+"नया"
+],
+"insights_title": [
+"Hospital Insights",
+"अस्पताल इनसाइट्स"
+],
+"insights_sub": [
+"What proactive planning is buying your team.",
+"पहले से योजना बनाने से आपकी टीम को क्या मिल रहा है।"
+],
+"ins_ready": [
+"Procedures ready on time",
+"समय पर तैयार प्रक्रियाएँ"
+],
+"ins_ready_sub": [
+"{a} of {b} (Green or completed)",
+"{b} में से {a} (हरी या पूरी)"
+],
+"ins_warnings": [
+"Early warnings flagged",
+"पहले से दी गई चेतावनियाँ"
+],
+"ins_warnings_sub": [
+"Shortfalls caught 2+ days ahead",
+"2+ दिन पहले पकड़ी गई कमी"
+],
+"ins_minutes": [
+"Staff minutes saved (est.)",
+"स्टाफ़ के बचे मिनट (अनुमान)"
+],
+"ins_minutes_sub": [
+"≈ {h} hours of phone calls",
+"≈ {h} घंटे के फ़ोन कॉल"
+],
+"ins_invites": [
+"Donor invites sent automatically",
+"अपने-आप भेजे गए डोनर निमंत्रण"
+],
+"ins_backups": [
+"Backup donors auto-invited",
+"अपने-आप बुलाए गए बैकअप डोनर"
+],
+"ins_received": [
+"Donations received & tested",
+"प्राप्त और जाँचे गए डोनेशन"
+],
+"ins_breakdown": [
+"Readiness right now",
+"अभी की तैयारी"
+],
+"ins_method": [
+"How minutes are estimated",
+"मिनट का अनुमान कैसे लगाया"
+],
+"ins_method_body": [
+"{a} min per donor invite (a phone call avoided) + {b} min per automatic status update + {c} min per early warning (a last-minute scramble avoided). Illustrative only.",
+"हर डोनर निमंत्रण पर {a} मिनट (एक फ़ोन कॉल बचा) + हर अपने-आप स्थिति अपडेट पर {b} मिनट + हर पहले से चेतावनी पर {c} मिनट (आख़िरी समय की भागदौड़ बची)। केवल उदाहरण के लिए।"
+],
+"donor_card": [
+"Donor card",
+"डोनर कार्ड"
+],
+"eligible": [
+"Eligible to donate",
+"डोनेट करने के योग्य"
+],
+"not_eligible": [
+"Not eligible right now",
+"अभी योग्य नहीं"
+],
+"eligible_from": [
+"Eligible again on {d}",
+"{d} से फिर योग्य"
+],
+"days_since": [
+"Days since last donation",
+"पिछले डोनेशन से दिन"
+],
+"never": [
+"First-time donor",
+"पहली बार डोनर"
+],
+"lives": [
+"Lives impacted (up to)",
+"प्रभावित ज़िंदगियाँ (तक)"
+],
+"donations": [
+"Donations",
+"डोनेशन"
+],
+"can_give_to": [
+"Your blood can go to",
+"आपका खून इन्हें दिया जा सकता है"
+],
+"reason_age": [
+"outside the age range",
+"उम्र सीमा से बाहर"
+],
+"reason_weight": [
+"below the minimum weight",
+"न्यूनतम वज़न से कम"
+],
+"reason_gap": [
+"too soon since last donation",
+"पिछले डोनेशन को कम समय हुआ"
+],
+"reason_unavailable": [
+"marked unavailable",
+"अनुपलब्ध चिह्नित"
+],
+"invitations": [
+"Live invitations",
+"लाइव निमंत्रण"
+],
+"invitations_sub": [
+"Nearby patients whose blood you can safely give to.",
+"नज़दीकी मरीज़ जिन्हें आप सुरक्षित रूप से खून दे सकते हैं।"
+],
+"no_invites": [
+"No open requests right now. Thank you for being ready!",
+"अभी कोई अनुरोध नहीं। तैयार रहने के लिए धन्यवाद!"
+],
+"accept": [
+"Accept",
+"स्वीकार करें"
+],
+"decline": [
+"Decline",
+"मना करें"
+],
+"cancel_booking": [
+"Cancel booking",
+"बुकिंग रद्द करें"
+],
+"needs": [
+"needs {group}",
+"को {group} चाहिए"
+],
+"for_patient": [
+"For patient {code}",
+"मरीज़ {code} के लिए"
+],
+"visit_bank": [
+"Visit the blood bank before {d}",
+"{d} से पहले ब्लड बैंक जाएँ"
+],
+"accepted_ok": [
+"Thank you! You're booked for {code}. The hospital can now see your name.",
+"धन्यवाद! आप {code} के लिए बुक हैं। अस्पताल अब आपका नाम देख सकता है।"
+],
+"declined_ok": [
+"No problem — you declined {code}.",
+"कोई बात नहीं — आपने {code} के लिए मना किया।"
+],
+"cancelled_ok": [
+"Your booking for {code} is cancelled.",
+"{code} के लिए आपकी बुकिंग रद्द हुई।"
+],
+"backup_ok": [
+"A backup donor was invited automatically, so the patient is still covered.",
+"एक बैकअप डोनर अपने-आप आमंत्रित किया गया, ताकि मरीज़ की ज़रूरत पूरी हो।"
+],
+"no_backup": [
+"No other eligible donor nearby right now — the blood bank has been alerted.",
+"अभी कोई और पात्र डोनर नज़दीक नहीं — ब्लड बैंक को सूचना दी गई।"
+],
+"history": [
+"Your history",
+"आपका इतिहास"
+],
+"km_away": [
+"{km} km away",
+"{km} कि.मी. दूर"
+],
+"action_failed": [
+"That request has already changed. Showing the latest.",
+"वह अनुरोध पहले ही बदल चुका है। नई स्थिति दिखा रहे हैं।"
+],
+"health_title": [
+"Health Benefits & Tips",
+"स्वास्थ्य लाभ और सुझाव"
+],
+"next_eligible": [
+"Next eligible date",
+"अगली योग्य तारीख़"
+],
+"days_to_go": [
+"days to go",
+"दिन बाकी"
+],
+"ready_now": [
+"You can donate now",
+"आप अभी डोनेट कर सकते हैं"
+],
+"benefits": [
+"Why donating is good for you too",
+"डोनेट करना आपके लिए भी अच्छा क्यों है"
+],
+"b1_t": [
+"Free mini health check-up",
+"मुफ़्त मिनी हेल्थ चेकअप"
+],
+"b1_d": [
+"Pulse, blood pressure, haemoglobin and screening for infections — every time you donate.",
+"हर बार डोनेट करने पर पल्स, ब्लड प्रेशर, हीमोग्लोबिन और संक्रमण की जाँच।"
+],
+"b2_t": [
+"Kinder to your heart",
+"दिल के लिए बेहतर"
+],
+"b2_d": [
+"Regular donation is linked with healthier iron levels, which may support cardiovascular health.",
+"नियमित डोनेशन से आयरन का स्तर संतुलित रहता है, जो दिल की सेहत में मदद कर सकता है।"
+],
+"b3_t": [
+"Burns calories",
+"कैलोरी बर्न"
+],
+"b3_d": [
+"Your body uses roughly 600 calories to replace one unit of blood.",
+"एक यूनिट खून दोबारा बनाने में शरीर लगभग 600 कैलोरी खर्च करता है।"
+],
+"b4_t": [
+"Up to 3 lives per donation",
+"एक डोनेशन से 3 ज़िंदगियाँ तक"
+],
+"b4_d": [
+"One unit can be split into red cells, plasma and platelets.",
+"एक यूनिट को लाल कोशिकाओं, प्लाज़्मा और प्लेटलेट्स में बाँटा जा सकता है।"
+],
+"before": [
+"Before you donate",
+"डोनेट करने से पहले"
+],
+"before_items": [
+"Sleep well the night before|Eat a light, iron-rich meal 2–3 hours before|Drink 2 extra glasses of water|Carry a photo ID|Skip alcohol for 24 hours",
+"पिछली रात अच्छी नींद लें|2–3 घंटे पहले हल्का, आयरन वाला खाना खाएँ|2 गिलास पानी ज़्यादा पिएँ|फ़ोटो ID साथ रखें|24 घंटे शराब न लें"
+],
+"after": [
+"After you donate",
+"डोनेट करने के बाद"
+],
+"after_items": [
+"Rest for 10–15 minutes and have the snack offered|Drink plenty of fluids for 24 hours|Keep the bandage on for a few hours|Avoid heavy lifting and intense exercise for the day|Feeling dizzy? Lie down with your feet raised",
+"10–15 मिनट आराम करें और दिया गया नाश्ता लें|24 घंटे ख़ूब पानी पिएँ|कुछ घंटे पट्टी लगी रहने दें|उस दिन भारी सामान उठाने और कड़ी कसरत से बचें|चक्कर आए तो पैर ऊपर करके लेट जाएँ"
+],
+"health_note": [
+"General information, not medical advice. The blood bank's doctor decides on the day.",
+"सामान्य जानकारी, चिकित्सा सलाह नहीं। उस दिन ब्लड बैंक के डॉक्टर निर्णय लेते हैं।"
+],
+"patient_title": [
+"Is the blood ready?",
+"क्या खून तैयार है?"
+],
+"patient_sub": [
+"Enter the Patient Code the hospital gave you.",
+"अस्पताल से मिला पेशेंट कोड डालें।"
+],
+"check": [
+"Check",
+"देखें"
+],
+"try_codes": [
+"Demo codes: BL-101 … BL-105",
+"डेमो कोड: BL-101 … BL-105"
+],
+"code_not_found": [
+"We couldn't find code {code}. Please check it with the hospital.",
+"कोड {code} नहीं मिला। कृपया अस्पताल से जाँच लें।"
+],
+"p_red_title": [
+"We're arranging blood",
+"हम खून का इंतज़ाम कर रहे हैं"
+],
+"p_red_body": [
+"Not all the blood is lined up yet, but there is time. The hospital and nearby donors have already been alerted — you don't need to find donors yourself.",
+"अभी पूरा खून तय नहीं हुआ है, पर समय है। अस्पताल और नज़दीकी डोनरों को सूचना दी जा चुकी है — आपको ख़ुद डोनर ढूँढने की ज़रूरत नहीं।"
+],
+"p_amber_title": [
+"Donors are booked",
+"डोनर बुक हो गए हैं"
+],
+"p_amber_body": [
+"Enough donors have agreed to give blood. Once the blood bank tests their units, the status will turn green.",
+"ज़रूरत भर के डोनर खून देने को तैयार हैं। ब्लड बैंक की जाँच के बाद स्थिति हरी हो जाएगी।"
+],
+"p_green_title": [
+"Blood is ready",
+"खून तैयार है"
+],
+"p_green_body": [
+"All the blood needed has been tested and set aside for your family member. Nothing more is needed from you.",
+"ज़रूरत का पूरा खून जाँच कर आपके परिजन के लिए अलग रख दिया गया है। आपको और कुछ करने की ज़रूरत नहीं।"
+],
+"p_done_title": [
+"Procedure completed",
+"प्रक्रिया पूरी हुई"
+],
+"p_done_body": [
+"The hospital has marked this procedure as done. Wishing a speedy recovery.",
+"अस्पताल ने यह प्रक्रिया पूरी बताई है। जल्द स्वस्थ होने की शुभकामनाएँ।"
+],
+"step_requested": [
+"Requested",
+"अनुरोध"
+],
+"step_booked": [
+"Donors booked",
+"डोनर बुक"
+],
+"step_ready": [
+"Blood ready",
+"खून तैयार"
+],
+"units_ready": [
+"{a} of {b} units ready",
+"{b} में से {a} यूनिट तैयार"
+],
+"scheduled_for": [
+"Scheduled for",
+"तय तारीख़"
+],
+"updated_live": [
+"This page updates by itself.",
+"यह पेज अपने-आप अपडेट होता है।"
+],
+"talk_hospital": [
+"Questions? Speak to the ward nurse or the hospital help desk.",
+"कोई सवाल? वार्ड नर्स या अस्पताल हेल्प डेस्क से बात करें।"
+],
+"guide_title": [
+"Guide & FAQ",
+"गाइड और सवाल-जवाब"
+],
+"guide_colors": [
+"What the colours mean",
+"रंगों का मतलब"
+],
+"g_red": [
+"Red — blood still being arranged. It's an early warning, not an emergency: the team has time to act.",
+"लाल — खून का इंतज़ाम चल रहा है। यह पहले से चेतावनी है, इमरजेंसी नहीं: टीम के पास समय है।"
+],
+"g_amber": [
+"Amber — enough donors have agreed. Waiting for them to donate and for the blood bank to test the units.",
+"पीला — ज़रूरत भर के डोनर मान गए हैं। उनके डोनेट करने और ब्लड बैंक की जाँच का इंतज़ार।"
+],
+"g_green": [
+"Green — every unit is tested and reserved for your family member.",
+"हरा — हर यूनिट जाँच कर आपके परिजन के लिए रिज़र्व है।"
+],
+"guide_when": [
+"When should I speak with the hospital?",
+"मुझे अस्पताल से कब बात करनी चाहिए?"
+],
+"guide_when_items": [
+"If the status is still Red the day before the procedure|If the date or time of the procedure changes|If a relative or friend wants to donate for the patient|Any time you feel unsure — the ward team is there to help",
+"अगर प्रक्रिया से एक दिन पहले भी स्थिति लाल है|अगर प्रक्रिया की तारीख़ या समय बदले|अगर कोई रिश्तेदार या दोस्त मरीज़ के लिए डोनेट करना चाहे|जब भी कोई शंका हो — वार्ड टीम मदद के लिए है"
+],
+"guide_compat": [
+"Blood compatibility basics",
+"ब्लड ग्रुप मिलान की बुनियादी बातें"
+],
+"guide_compat_body": [
+"For red cells: O− can be given to everyone (universal donor). AB+ can receive from everyone (universal recipient). Rh-negative patients need Rh-negative blood. The table shows who can receive from whom.",
+"लाल कोशिकाओं के लिए: O− सबको दिया जा सकता है (यूनिवर्सल डोनर)। AB+ सबसे ले सकता है (यूनिवर्सल रिसीवर)। Rh-नेगेटिव मरीज़ को Rh-नेगेटिव खून चाहिए। तालिका बताती है कौन किससे ले सकता है।"
+],
+"patient_col": [
+"Patient ↓ / Donor →",
+"मरीज़ ↓ / डोनर →"
+],
+"faq": [
+"Frequently asked questions",
+"अक्सर पूछे जाने वाले सवाल"
+],
+"faq1_q": [
+"Do I need to find donors myself?",
+"क्या मुझे ख़ुद डोनर ढूँढने होंगे?"
+],
+"faq1_a": [
+"No. BloodLink invites nearby eligible donors automatically and finds a backup if someone drops out.",
+"नहीं। BloodLink नज़दीकी पात्र डोनरों को अपने-आप बुलाता है और किसी के मना करने पर बैकअप ढूँढता है।"
+],
+"faq2_q": [
+"Can I see who the donors are?",
+"क्या मैं डोनरों के नाम देख सकता/सकती हूँ?"
+],
+"faq2_a": [
+"Donor details stay private to protect them. You'll always see whether the blood is ready.",
+"डोनरों की सुरक्षा के लिए उनकी जानकारी निजी रहती है। आप हमेशा देख पाएँगे कि खून तैयार है या नहीं।"
+],
+"faq3_q": [
+"Does the donor's blood group have to match exactly?",
+"क्या डोनर का ब्लड ग्रुप बिल्कुल एक जैसा होना चाहिए?"
+],
+"faq3_a": [
+"Not always — compatible groups are safe too (see the table). Doctors still cross-match every unit before use.",
+"हमेशा नहीं — अनुकूल ग्रुप भी सुरक्षित हैं (तालिका देखें)। इस्तेमाल से पहले डॉक्टर हर यूनिट का क्रॉस-मैच करते हैं।"
+],
+"stock_title": [
+"Live blood stock",
+"लाइव ब्लड स्टॉक"
+],
+"stock_sub": [
+"Tested units on the shelf. Reserved units are already promised to a patient.",
+"शेल्फ़ पर जाँची गई यूनिट। रिज़र्व यूनिट किसी मरीज़ के लिए तय हैं।"
+],
+"on_shelf": [
+"On shelf",
+"शेल्फ़ पर"
+],
+"reserved": [
+"Reserved",
+"रिज़र्व"
+],
+"available": [
+"Free",
+"खाली"
+],
+"save_stock": [
+"Save stock",
+"स्टॉक सेव करें"
+],
+"stock_ok": [
+"Stock saved. Allocations re-planned by priority.",
+"स्टॉक सेव हुआ। प्राथमिकता से दोबारा बँटवारा हुआ।"
+],
+"low": [
+"Low",
+"कम"
+],
+"booked_title": [
+"Booked donations",
+"बुक डोनेशन"
+],
+"booked_sub": [
+"Donors who accepted. Mark each one when the unit is collected and screened.",
+"जिन डोनरों ने स्वीकार किया। यूनिट लेने और जाँचने के बाद चिह्नित करें।"
+],
+"no_booked": [
+"No booked donations waiting.",
+"कोई बुक डोनेशन बाकी नहीं।"
+],
+"receive_btn": [
+"Received & Tested",
+"प्राप्त और जाँचा गया"
+],
+"received_ok": [
+"Unit received, added to stock and reserved for the patient.",
+"यूनिट प्राप्त हुई, स्टॉक में जुड़ी और मरीज़ के लिए रिज़र्व हुई।"
+],
+"donor": [
+"Donor",
+"डोनर"
+],
+"for": [
+"For",
+"किसके लिए"
+],
+"needed_by": [
+"Needed by",
+"कब तक"
+],
+"rules_title": [
+"Eligibility & Safety Rules",
+"पात्रता और सुरक्षा नियम"
+],
+"rules_sub": [
+"BloodLink only invites donors who pass these rules.",
+"BloodLink केवल इन नियमों पर खरे डोनरों को बुलाता है।"
+],
+"min_age": [
+"Minimum age (years)",
+"न्यूनतम उम्र (वर्ष)"
+],
+"max_age": [
+"Maximum age (years)",
+"अधिकतम उम्र (वर्ष)"
+],
+"min_weight": [
+"Minimum weight (kg)",
+"न्यूनतम वज़न (कि.ग्रा.)"
+],
+"gap_men": [
+"Gap between donations — men (days)",
+"डोनेशन के बीच अंतर — पुरुष (दिन)"
+],
+"gap_women": [
+"Gap between donations — women (days)",
+"डोनेशन के बीच अंतर — महिलाएँ (दिन)"
+],
+"save_rules": [
+"Save rules",
+"नियम सेव करें"
+],
+"rules_ok": [
+"Rules saved. Donor eligibility and invitations re-checked.",
+"नियम सेव हुए। डोनर पात्रता और निमंत्रण दोबारा जाँचे गए।"
+],
+"authority": [
+"Blood bank medical staff hold final authority. These rules only decide who BloodLink invites — every donor is still screened by a doctor on the day.",
+"अंतिम निर्णय ब्लड बैंक के चिकित्सा स्टाफ़ का है। ये नियम केवल तय करते हैं कि BloodLink किसे बुलाए — हर डोनर की उस दिन डॉक्टर जाँच करते हैं।"
+],
+"donor_pool": [
+"Donor pool under these rules",
+"इन नियमों के तहत डोनर"
+],
+"name": [
+"Name",
+"नाम"
+],
+"age": [
+"Age",
+"उम्र"
+],
+"weight": [
+"Weight",
+"वज़न"
+],
+"last_donation": [
+"Last donation",
+"पिछला डोनेशन"
+],
+"status": [
+"Status",
+"स्थिति"
+],
+"rules_defaults": [
+"Whole-blood defaults follow common Indian guidance: 18–65 years, 45 kg, 90 days (men), 120 days (women).",
+"होल-ब्लड डिफ़ॉल्ट सामान्य भारतीय दिशानिर्देशों पर आधारित: 18–65 वर्ष, 45 कि.ग्रा., 90 दिन (पुरुष), 120 दिन (महिलाएँ)।"
+],
+"role_org": [
+"Organization",
+"संगठन"
+],
+"role_org_desc": [
+"NGOs, colleges & companies: rally members, host camps",
+"NGO, कॉलेज और कंपनियाँ: सदस्यों को जोड़ें, कैंप लगाएँ"
+],
+"nav_donate": [
+"Donate",
+"डोनेट करें"
+],
+"nav_org_help": [
+"Help hospitals",
+"अस्पतालों की मदद"
+],
+"nav_org_manage": [
+"Members & camps",
+"सदस्य और कैंप"
+],
+"nav_appts": [
+"Requests & camps",
+"अनुरोध और कैंप"
+],
+"please_login": [
+"Please log in to open that page.",
+"वह पेज खोलने के लिए कृपया लॉग इन करें।"
+],
+"login_title": [
+"Log in",
+"लॉग इन"
+],
+"login_sub": [
+"One login for every department — you'll go straight to your own page.",
+"हर विभाग के लिए एक ही लॉगिन — आप सीधे अपने पेज पर पहुँचेंगे।"
+],
+"username": [
+"Username",
+"यूज़रनेम"
+],
+"password": [
+"Password",
+"पासवर्ड"
+],
+"login_btn": [
+"Log in",
+"लॉग इन करें"
+],
+"login_failed": [
+"Wrong username or password.",
+"यूज़रनेम या पासवर्ड गलत है।"
+],
+"welcome": [
+"Welcome, {name}!",
+"स्वागत है, {name}!"
+],
+"signup_donor_cta": [
+"New donor? Sign up",
+"नए डोनर? साइन अप करें"
+],
+"signup_org_cta": [
+"Register an organization",
+"संगठन रजिस्टर करें"
+],
+"patient_login_title": [
+"Patient or family?",
+"मरीज़ या परिवार?"
+],
+"patient_login_sub": [
+"No account needed — enter the Patient Code from the hospital.",
+"अकाउंट की ज़रूरत नहीं — अस्पताल से मिला पेशेंट कोड डालें।"
+],
+"signed_in_as": [
+"You're signed in as",
+"आप इनके रूप में साइन इन हैं"
+],
+"demo_accounts": [
+"Demo accounts",
+"डेमो अकाउंट"
+],
+"demo_accounts_sub": [
+"Tap “Use” to fill the login form. All data is fictional.",
+"लॉगिन फ़ॉर्म भरने के लिए “इस्तेमाल करें” दबाएँ। सारा डेटा काल्पनिक है।"
+],
+"department": [
+"Department",
+"विभाग"
+],
+"use_account": [
+"Use",
+"इस्तेमाल करें"
+],
+"demo_more_donors": [
+"Every demo donor logs in with their first name (e.g. kabir, meera, dev) and password donor123.",
+"हर डेमो डोनर अपने पहले नाम (जैसे kabir, meera, dev) और पासवर्ड donor123 से लॉग इन करता है।"
+],
+"back_to_login": [
+"Back to login",
+"लॉगिन पर वापस"
+],
+"signup_donor_title": [
+"Become a blood donor",
+"रक्तदाता बनें"
+],
+"signup_donor_sub": [
+"Anyone healthy can donate. Sign up, ask for a slot, and the blood bank confirms it.",
+"कोई भी स्वस्थ व्यक्ति डोनेट कर सकता है। साइन अप करें, स्लॉट माँगें, ब्लड बैंक पक्का करेगा।"
+],
+"flow_signup": [
+"Sign up",
+"साइन अप"
+],
+"flow_request": [
+"Request",
+"अनुरोध"
+],
+"flow_check": [
+"Check",
+"जाँच"
+],
+"flow_schedule": [
+"Schedule",
+"समय तय"
+],
+"flow_donate": [
+"Donate",
+"डोनेशन"
+],
+"about_you": [
+"About you",
+"आपके बारे में"
+],
+"full_name": [
+"Full name",
+"पूरा नाम"
+],
+"phone": [
+"Phone",
+"फ़ोन"
+],
+"sex": [
+"Sex",
+"लिंग"
+],
+"male": [
+"Male",
+"पुरुष"
+],
+"female": [
+"Female",
+"महिला"
+],
+"weight_kg": [
+"Weight (kg)",
+"वज़न (कि.ग्रा.)"
+],
+"area": [
+"Area / locality",
+"इलाका"
+],
+"distance_km": [
+"Distance from the hospital (km)",
+"अस्पताल से दूरी (कि.मी.)"
+],
+"platelet_willing": [
+"I'm willing to donate platelets too",
+"मैं प्लेटलेट्स भी डोनेट करना चाहता/चाहती हूँ"
+],
+"platelet_willing_sub": [
+"Platelet (apheresis) donation takes about 1–2 hours and helps dengue, cancer and surgery patients.",
+"प्लेटलेट (एफ़ेरेसिस) डोनेशन में लगभग 1–2 घंटे लगते हैं और यह डेंगू, कैंसर और सर्जरी के मरीज़ों की मदद करता है।"
+],
+"org_code_optional": [
+"Organization code (optional)",
+"संगठन कोड (वैकल्पिक)"
+],
+"your_login": [
+"Your login",
+"आपका लॉगिन"
+],
+"username_hint": [
+"Username: 3–24 letters, numbers, _ or . — Password: at least 6 characters.",
+"यूज़रनेम: 3–24 अक्षर, अंक, _ या . — पासवर्ड: कम से कम 6 अक्षर।"
+],
+"consent_text": [
+"I confirm these details are true, and I understand the blood bank doctor checks every donor before donation.",
+"मैं पुष्टि करता/करती हूँ कि ये जानकारी सही है, और समझता/समझती हूँ कि डोनेशन से पहले ब्लड बैंक के डॉक्टर हर डोनर की जाँच करते हैं।"
+],
+"signup_btn": [
+"Create my donor account",
+"मेरा डोनर अकाउंट बनाएँ"
+],
+"signup_ok": [
+"Account created! Next step: ask for a donation slot.",
+"अकाउंट बन गया! अगला कदम: डोनेशन स्लॉट माँगें।"
+],
+"signup_org_title": [
+"Register your organization",
+"अपना संगठन रजिस्टर करें"
+],
+"signup_org_sub": [
+"For NGOs, colleges, companies and community groups who want to help hospitals directly.",
+"उन NGO, कॉलेज, कंपनियों और सामुदायिक समूहों के लिए जो अस्पतालों की सीधे मदद करना चाहते हैं।"
+],
+"org_benefit_1": [
+"See live hospital shortfalls your members can fill",
+"अस्पताल की लाइव कमी देखें जिसे आपके सदस्य पूरा कर सकें"
+],
+"org_benefit_2": [
+"Invite the right member in one tap",
+"एक टैप में सही सदस्य को बुलाएँ"
+],
+"org_benefit_3": [
+"Request donation camps — the blood bank approves",
+"डोनेशन कैंप की माँग करें — ब्लड बैंक मंज़ूरी देता है"
+],
+"org_name": [
+"Organization name",
+"संगठन का नाम"
+],
+"org_kind": [
+"Type",
+"प्रकार"
+],
+"org_kind_ngo": [
+"NGO / trust",
+"NGO / ट्रस्ट"
+],
+"org_kind_college": [
+"College / university",
+"कॉलेज / विश्वविद्यालय"
+],
+"org_kind_company": [
+"Company (CSR)",
+"कंपनी (CSR)"
+],
+"org_kind_community": [
+"Community / religious group",
+"सामुदायिक / धार्मिक समूह"
+],
+"city": [
+"City",
+"शहर"
+],
+"contact_person": [
+"Contact person",
+"संपर्क व्यक्ति"
+],
+"signup_org_btn": [
+"Register organization",
+"संगठन रजिस्टर करें"
+],
+"org_signup_ok": [
+"Organization registered! Share your code so members can join.",
+"संगठन रजिस्टर हो गया! अपना कोड साझा करें ताकि सदस्य जुड़ सकें।"
+],
+"err_name": [
+"Please enter a name.",
+"कृपया नाम लिखें।"
+],
+"err_phone": [
+"Please enter a 10-digit phone number.",
+"कृपया 10 अंकों का फ़ोन नंबर लिखें।"
+],
+"err_group": [
+"Please choose a blood group.",
+"कृपया ब्लड ग्रुप चुनें।"
+],
+"err_sex": [
+"Please choose male or female.",
+"कृपया पुरुष या महिला चुनें।"
+],
+"err_age": [
+"Age must be between 16 and 80.",
+"उम्र 16 से 80 के बीच होनी चाहिए।"
+],
+"err_weight": [
+"Please enter a weight between 30 and 200 kg.",
+"कृपया 30 से 200 कि.ग्रा. के बीच वज़न लिखें।"
+],
+"err_distance": [
+"Please enter the distance in km (0–200).",
+"कृपया दूरी कि.मी. में लिखें (0–200)।"
+],
+"err_consent": [
+"Please tick the confirmation box.",
+"कृपया पुष्टि वाला बॉक्स चुनें।"
+],
+"err_username": [
+"Username: 3–24 letters, numbers, _ or .",
+"यूज़रनेम: 3–24 अक्षर, अंक, _ या ."
+],
+"err_username_taken": [
+"That username is taken — try another.",
+"यह यूज़रनेम पहले से है — दूसरा चुनें।"
+],
+"err_password": [
+"Password must be at least 6 characters.",
+"पासवर्ड कम से कम 6 अक्षर का हो।"
+],
+"err_org_code": [
+"We couldn't find that organization code.",
+"यह संगठन कोड नहीं मिला।"
+],
+"err_org_name": [
+"Please enter the organization's name.",
+"कृपया संगठन का नाम लिखें।"
+],
+"err_org_kind": [
+"Please choose a type.",
+"कृपया प्रकार चुनें।"
+],
+"err_city": [
+"Please enter a city.",
+"कृपया शहर लिखें।"
+],
+"err_component": [
+"Please choose what to donate.",
+"कृपया चुनें कि क्या डोनेट करना है।"
+],
+"err_generic": [
+"Something changed in the meantime. Please try again.",
+"इस बीच कुछ बदल गया। कृपया फिर कोशिश करें।"
+],
+"err_camp": [
+"That camp is no longer open.",
+"वह कैंप अब खुला नहीं है।"
+],
+"err_camp_platelets": [
+"Camps collect whole blood only — book platelets at the blood bank.",
+"कैंप में केवल होल ब्लड लिया जाता है — प्लेटलेट्स के लिए ब्लड बैंक में बुक करें।"
+],
+"err_date": [
+"Please pick a date within the next 90 days and a time slot.",
+"कृपया अगले 90 दिनों में कोई तारीख़ और समय चुनें।"
+],
+"err_need_covered": [
+"This need is already covered.",
+"यह ज़रूरत पहले ही पूरी हो चुकी है।"
+],
+"err_incompatible": [
+"That member's blood group isn't compatible.",
+"उस सदस्य का ब्लड ग्रुप मेल नहीं खाता।"
+],
+"err_camp_date": [
+"Pick a camp date between tomorrow and 6 months ahead.",
+"कैंप की तारीख़ कल से 6 महीने के अंदर चुनें।"
+],
+"err_camp_fields": [
+"Please add a camp name and venue.",
+"कृपया कैंप का नाम और जगह लिखें।"
+],
+"err_expected": [
+"Expected donors must be between 5 and 1000.",
+"अपेक्षित डोनर 5 से 1000 के बीच हों।"
+],
+"err_has_booking": [
+"You already have a booking or appointment — finish or cancel it first.",
+"आपकी पहले से एक बुकिंग या अपॉइंटमेंट है — पहले उसे पूरा या रद्द करें।"
+],
+"reason_unverified": [
+"blood group not yet confirmed by the blood bank",
+"ब्लड ग्रुप की पुष्टि ब्लड बैंक ने अभी नहीं की"
+],
+"reason_has_booking": [
+"already has a booking or appointment",
+"पहले से बुकिंग या अपॉइंटमेंट है"
+],
+"reason_not_platelet": [
+"not signed up for platelet donation",
+"प्लेटलेट डोनेशन के लिए साइन अप नहीं"
+],
+"component": [
+"Component",
+"घटक"
+],
+"comp_rbc": [
+"Red cells",
+"लाल कोशिकाएँ"
+],
+"comp_platelets": [
+"Platelets",
+"प्लेटलेट्स"
+],
+"comp_rbc_long": [
+"Whole blood / red cells",
+"होल ब्लड / लाल कोशिकाएँ"
+],
+"comp_platelets_long": [
+"Platelets (apheresis)",
+"प्लेटलेट्स (एफ़ेरेसिस)"
+],
+"comp_rbc_info": [
+"~10 minutes · surgeries, deliveries, anaemia",
+"~10 मिनट · सर्जरी, डिलीवरी, एनीमिया"
+],
+"comp_platelets_info": [
+"1–2 hours · dengue, cancer care, bleeding · shelf life only 5 days",
+"1–2 घंटे · डेंगू, कैंसर इलाज, ब्लीडिंग · सिर्फ़ 5 दिन चलते हैं"
+],
+"emergency_patient": [
+"Emergency patient",
+"इमरजेंसी मरीज़"
+],
+"donate_title": [
+"Book a donation",
+"डोनेशन बुक करें"
+],
+"unverified": [
+"New · not yet verified",
+"नया · पुष्टि बाकी"
+],
+"unverified_note": [
+"New donor: the blood bank confirms your blood group at your first donation. Until then you won't get patient invitations.",
+"नए डोनर: पहले डोनेशन पर ब्लड बैंक आपका ब्लड ग्रुप पक्का करेगा। तब तक मरीज़ों के निमंत्रण नहीं आएँगे।"
+],
+"want_to_donate": [
+"Want to donate?",
+"डोनेट करना चाहते हैं?"
+],
+"want_to_donate_sub": [
+"Request a slot at the blood bank or a camp",
+"ब्लड बैंक या कैंप में स्लॉट माँगें"
+],
+"request_slot": [
+"Request a donation slot",
+"डोनेशन स्लॉट माँगें"
+],
+"request_slot_sub": [
+"We check your eligibility instantly; the blood bank then confirms the time.",
+"हम आपकी पात्रता तुरंत जाँचते हैं; फिर ब्लड बैंक समय पक्का करता है।"
+],
+"what_donate": [
+"What would you like to donate?",
+"आप क्या डोनेट करना चाहेंगे?"
+],
+"where": [
+"Where",
+"कहाँ"
+],
+"preferred_date": [
+"Preferred date",
+"पसंदीदा तारीख़"
+],
+"preferred_time": [
+"Preferred time",
+"पसंदीदा समय"
+],
+"camp_time_note": [
+"Camp date and time are fixed by the organizer.",
+"कैंप की तारीख़ और समय आयोजक तय करते हैं।"
+],
+"send_request": [
+"Check & send request",
+"जाँचें और अनुरोध भेजें"
+],
+"my_appointments": [
+"My appointments",
+"मेरे अपॉइंटमेंट"
+],
+"no_appointments": [
+"No appointments yet.",
+"अभी कोई अपॉइंटमेंट नहीं।"
+],
+"appt_requested": [
+"Waiting for approval",
+"मंज़ूरी का इंतज़ार"
+],
+"appt_scheduled": [
+"Scheduled",
+"समय तय"
+],
+"appt_not_eligible": [
+"Not eligible",
+"योग्य नहीं"
+],
+"appt_donated": [
+"Donated",
+"डोनेट किया"
+],
+"appt_rejected": [
+"Declined by blood bank",
+"ब्लड बैंक ने मना किया"
+],
+"appt_cancelled": [
+"Cancelled",
+"रद्द"
+],
+"appt_no_show": [
+"Missed",
+"नहीं आए"
+],
+"appt_waiting_title": [
+"Eligibility check passed",
+"पात्रता जाँच पास"
+],
+"appt_waiting_body": [
+"Your request is with the blood bank. You'll see the confirmed date and time here.",
+"आपका अनुरोध ब्लड बैंक के पास है। पक्की तारीख़ और समय यहीं दिखेगा।"
+],
+"appt_scheduled_title": [
+"You're booked!",
+"आपकी बुकिंग पक्की!"
+],
+"appt_scheduled_body": [
+"Eat a light meal, drink water and bring a photo ID. A doctor checks you before donating.",
+"हल्का खाना खाएँ, पानी पिएँ और फ़ोटो ID लाएँ। डोनेशन से पहले डॉक्टर आपकी जाँच करेंगे।"
+],
+"cancel_appt": [
+"Cancel appointment",
+"अपॉइंटमेंट रद्द करें"
+],
+"appt_check_passed": [
+"✓ Eligibility check passed — request sent to the blood bank.",
+"✓ पात्रता जाँच पास — अनुरोध ब्लड बैंक को भेजा गया।"
+],
+"appt_check_failed": [
+"Not eligible on that date: {reasons}.",
+"उस तारीख़ पर योग्य नहीं: {reasons}।"
+],
+"appt_try_from": [
+"You can book from {d}.",
+"आप {d} से बुक कर सकते हैं।"
+],
+"appt_cancelled_ok": [
+"Appointment cancelled.",
+"अपॉइंटमेंट रद्द हुआ।"
+],
+"how_check_works": [
+"How the check works",
+"जाँच कैसे होती है"
+],
+"how_check_items": [
+"Age, weight and the gap since your last donation are checked automatically|The blood bank reviews and confirms a date and time|On the day, a doctor does a quick health check|After donation, your blood group is confirmed and the unit joins the stock",
+"उम्र, वज़न और पिछले डोनेशन से अंतर अपने-आप जाँचा जाता है|ब्लड बैंक देखकर तारीख़ और समय पक्का करता है|उस दिन डॉक्टर छोटी सी स्वास्थ्य जाँच करते हैं|डोनेशन के बाद आपका ब्लड ग्रुप पक्का होता है और यूनिट स्टॉक में जुड़ती है"
+],
+"upcoming_camps": [
+"Upcoming donation camps",
+"आने वाले डोनेशन कैंप"
+],
+"org_help_title": [
+"Help hospitals directly",
+"अस्पतालों की सीधे मदद करें"
+],
+"org_members": [
+"Members",
+"सदस्य"
+],
+"org_ready_now": [
+"{n} ready to donate now",
+"{n} अभी डोनेट करने को तैयार"
+],
+"org_units": [
+"Units donated",
+"डोनेट की गई यूनिट"
+],
+"org_units_sub": [
+"by your members",
+"आपके सदस्यों द्वारा"
+],
+"org_helped": [
+"Patients helped",
+"मदद पाए मरीज़"
+],
+"org_helped_sub": [
+"through your invitations",
+"आपके निमंत्रणों से"
+],
+"org_needs_now": [
+"Open needs",
+"खुली ज़रूरतें"
+],
+"org_needs_title": [
+"Hospitals need help now",
+"अस्पतालों को अभी मदद चाहिए"
+],
+"org_needs_sub": [
+"Shortfalls not yet covered. Patient names stay private.",
+"जो कमी अभी पूरी नहीं हुई। मरीज़ों के नाम निजी रहते हैं।"
+],
+"units_short": [
+"{n} short",
+"{n} कम"
+],
+"org_pick_member": [
+"{n} of your members can give",
+"आपके {n} सदस्य दे सकते हैं"
+],
+"org_invite_btn": [
+"Invite member",
+"सदस्य को बुलाएँ"
+],
+"org_invite_ok": [
+"Invitation sent. Your member will see it on their donor page.",
+"निमंत्रण भेजा गया। आपका सदस्य इसे अपने डोनर पेज पर देखेगा।"
+],
+"org_no_match": [
+"None of your members can give to this patient right now.",
+"अभी आपका कोई सदस्य इस मरीज़ को नहीं दे सकता।"
+],
+"org_no_needs": [
+"No open shortfalls right now — every patient is covered.",
+"अभी कोई कमी नहीं — हर मरीज़ की ज़रूरत पूरी है।"
+],
+"org_how_title": [
+"How you help",
+"आप कैसे मदद करते हैं"
+],
+"org_how_items": [
+"Members sign up with your code|You see live shortfalls at the hospital|Invite a compatible member in one tap|Host camps to grow the blood stock",
+"सदस्य आपके कोड से साइन अप करते हैं|आप अस्पताल की लाइव कमी देखते हैं|एक टैप में अनुकूल सदस्य को बुलाएँ|कैंप लगाकर ब्लड स्टॉक बढ़ाएँ"
+],
+"org_your_code": [
+"Your member code",
+"आपका सदस्य कोड"
+],
+"org_code_hint": [
+"Members type this code when they sign up as donors.",
+"सदस्य डोनर साइन अप करते समय यह कोड लिखते हैं।"
+],
+"busy": [
+"Booked",
+"बुक"
+],
+"org_no_members": [
+"No members yet — share your code.",
+"अभी कोई सदस्य नहीं — अपना कोड साझा करें।"
+],
+"org_camps": [
+"Your donation camps",
+"आपके डोनेशन कैंप"
+],
+"org_no_camps": [
+"No camps yet.",
+"अभी कोई कैंप नहीं।"
+],
+"camp_requested": [
+"Awaiting approval",
+"मंज़ूरी बाकी"
+],
+"camp_approved": [
+"Approved",
+"मंज़ूर"
+],
+"camp_rejected": [
+"Not approved",
+"मंज़ूर नहीं"
+],
+"camp_counts": [
+"{booked} booked · {donated} donated · ~{expected} expected",
+"{booked} बुक · {donated} डोनेट · ~{expected} अपेक्षित"
+],
+"camp_request_title": [
+"Request a donation camp",
+"डोनेशन कैंप की माँग करें"
+],
+"camp_request_sub": [
+"The blood bank reviews it and sends a team. Donors can then book slots at your camp.",
+"ब्लड बैंक इसे देखकर टीम भेजता है। फिर डोनर आपके कैंप में स्लॉट बुक कर सकते हैं।"
+],
+"camp_title": [
+"Camp name",
+"कैंप का नाम"
+],
+"camp_venue": [
+"Venue",
+"जगह"
+],
+"start_time": [
+"Start time",
+"शुरू होने का समय"
+],
+"camp_expected": [
+"Expected donors",
+"अपेक्षित डोनर"
+],
+"camp_request_btn": [
+"Send camp request",
+"कैंप अनुरोध भेजें"
+],
+"camp_requested_ok": [
+"Camp request sent to the blood bank.",
+"कैंप अनुरोध ब्लड बैंक को भेजा गया।"
+],
+"appts_sub": [
+"Approve donors who passed the check, record donations and approve camps.",
+"जाँच पास करने वाले डोनरों को मंज़ूरी दें, डोनेशन दर्ज करें और कैंप मंज़ूर करें।"
+],
+"pending_requests": [
+"waiting for you",
+"आपका इंतज़ार"
+],
+"camp_requests": [
+"Camp requests",
+"कैंप अनुरोध"
+],
+"requests_title": [
+"Donation requests",
+"डोनेशन अनुरोध"
+],
+"requests_sub": [
+"These donors passed the automatic check. Confirm a date and time.",
+"इन डोनरों ने अपने-आप होने वाली जाँच पास की है। तारीख़ और समय पक्का करें।"
+],
+"auto_check_passed": [
+"Auto-check passed",
+"अपने-आप जाँच पास"
+],
+"camp_fixed": [
+"camp slot",
+"कैंप स्लॉट"
+],
+"approve_schedule": [
+"Approve & schedule",
+"मंज़ूर करें और समय तय करें"
+],
+"approve": [
+"Approve",
+"मंज़ूर करें"
+],
+"reject": [
+"Decline",
+"मना करें"
+],
+"scheduled_title": [
+"Scheduled donations",
+"तय डोनेशन"
+],
+"donated_tested": [
+"Donated & tested",
+"डोनेट और जाँचा गया"
+],
+"no_show": [
+"Didn't come",
+"नहीं आए"
+],
+"no_requests": [
+"No requests waiting.",
+"कोई अनुरोध बाकी नहीं।"
+],
+"no_scheduled": [
+"No donations scheduled.",
+"कोई डोनेशन तय नहीं।"
+],
+"no_camp_requests": [
+"No camp requests.",
+"कोई कैंप अनुरोध नहीं।"
+],
+"new_donors": [
+"New donors",
+"नए डोनर"
+],
+"new_donors_sub": [
+"Blood group is self-reported until confirmed. Donating confirms it automatically.",
+"पुष्टि होने तक ब्लड ग्रुप डोनर का बताया हुआ है। डोनेशन होते ही अपने-आप पक्का हो जाता है।"
+],
+"verify_btn": [
+"Mark verified",
+"पुष्टि करें"
+],
+"no_new_donors": [
+"Everyone is verified.",
+"सबकी पुष्टि हो चुकी है।"
+],
+"appt_scheduled_ok": [
+"Donation scheduled. The donor can see the time now.",
+"डोनेशन तय हुआ। डोनर अब समय देख सकता है।"
+],
+"appt_rejected_ok": [
+"Request declined.",
+"अनुरोध अस्वीकार किया।"
+],
+"appt_donated_ok": [
+"Donation recorded: unit added to stock and donor verified.",
+"डोनेशन दर्ज: यूनिट स्टॉक में जुड़ी और डोनर की पुष्टि हुई।"
+],
+"appt_no_show_ok": [
+"Marked as missed.",
+"नहीं आए के रूप में दर्ज।"
+],
+"camp_approved_ok": [
+"Camp approved — donors can now book it.",
+"कैंप मंज़ूर — डोनर अब इसमें बुक कर सकते हैं।"
+],
+"camp_rejected_ok": [
+"Camp request declined.",
+"कैंप अनुरोध अस्वीकार किया।"
+],
+"verified_ok": [
+"Donor verified.",
+"डोनर की पुष्टि हुई।"
+],
+"platelet_min_weight": [
+"Minimum weight for platelets (kg)",
+"प्लेटलेट्स के लिए न्यूनतम वज़न (कि.ग्रा.)"
+],
+"gap_platelets": [
+"Gap between platelet donations (days)",
+"प्लेटलेट डोनेशन के बीच अंतर (दिन)"
+],
+"rules_platelet_note": [
+"Platelet defaults are illustrative — set them to your blood bank's SOP.",
+"प्लेटलेट के डिफ़ॉल्ट केवल उदाहरण हैं — इन्हें अपने ब्लड बैंक के SOP के अनुसार रखें।"
+],
+"guide_platelet_body": [
+"Platelets are matched by plasma: AB platelets suit everyone, O platelets suit only O. Rh-negative patients get Rh-negative platelets.",
+"प्लेटलेट्स का मिलान प्लाज़्मा से होता है: AB प्लेटलेट्स सबको, O प्लेटलेट्स सिर्फ़ O को। Rh-नेगेटिव मरीज़ को Rh-नेगेटिव प्लेटलेट्स।"
+],
+"ins_org_invites": [
+"Invites sent by organizations",
+"संगठनों के भेजे निमंत्रण"
+],
+"ins_platelets": [
+"Open platelet requests",
+"खुले प्लेटलेट अनुरोध"
+],
+"ev_donor_signup": [
+"New donor {donor} ({group}) signed up",
+"नए डोनर {donor} ({group}) ने साइन अप किया"
+],
+"ev_org_signup": [
+"New organization joined: {org}",
+"नया संगठन जुड़ा: {org}"
+],
+"ev_appt_requested": [
+"Donor {donor} passed the check — {component} on {date}",
+"डोनर {donor} ने जाँच पास की — {date} को {component}"
+],
+"ev_appt_scheduled": [
+"Donation scheduled: {donor} on {date}, {time}",
+"डोनेशन तय: {donor}, {date}, {time}"
+],
+"ev_appt_rejected": [
+"Request from {donor} declined",
+"{donor} का अनुरोध अस्वीकार"
+],
+"ev_appt_cancelled": [
+"{donor} cancelled an appointment",
+"{donor} ने अपॉइंटमेंट रद्द किया"
+],
+"ev_appt_no_show": [
+"{donor} missed an appointment",
+"{donor} अपॉइंटमेंट पर नहीं आए"
+],
+"ev_appt_donated": [
+"{donor} donated {group} {component} — added to stock",
+"{donor} ने {group} {component} डोनेट किया — स्टॉक में जुड़ा"
+],
+"ev_camp_requested": [
+"{org} requested a camp on {date}",
+"{org} ने {date} को कैंप माँगा"
+],
+"ev_camp_approved": [
+"Camp by {org} on {date} approved",
+"{org} का {date} वाला कैंप मंज़ूर"
+],
+"ev_camp_rejected": [
+"Camp by {org} on {date} declined",
+"{org} का {date} वाला कैंप अस्वीकार"
+],
+"ev_org_invited": [
+"{code}: {org} invited one of its members",
+"{code}: {org} ने अपने एक सदस्य को बुलाया"
+],
+"ev_verified": [
+"Donor {donor} verified by the blood bank",
+"डोनर {donor} की ब्लड बैंक ने पुष्टि की"
+],
+"offline_note": [
+"Runs fully offline — data and the accounts you create stay on this device.",
+"पूरी तरह ऑफ़लाइन चलता है — डेटा और आपके बनाए अकाउंट इसी डिवाइस पर रहते हैं।"
+]
+};
+
+let S = null;          // the whole shared state
+let flashes = [];      // one-shot messages
+let memo = {};         // form values to show again after a validation error
+
+// ---------- small helpers ----------
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const pad = n => String(n).padStart(2, "0");
+const isoOf = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const today = () => isoOf(new Date());
+const parts = s => { const [y, m, d] = s.split("-").map(Number); return [y, m - 1, d]; };
+const addDays = (s, n) => { const d = new Date(...parts(s)); d.setDate(d.getDate() + n); return isoOf(d); };
+const diffDays = (a, b) => Math.round((Date.UTC(...parts(a)) - Date.UTC(...parts(b))) / 864e5);
+const stamp = () => { const d = new Date(); return `${isoOf(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`; };
+const sum = (arr, f) => arr.reduce((a, x) => a + f(x), 0);
+const isDate = s => /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(new Date(...parts(s)));
+const digits = s => String(s).replace(/\D/g, "");
+const L = () => (S.lang === "hi" ? 1 : 0);
+
+function t(key, params) {
+  const pair = STR[key];
+  if (!pair) return esc(key);
+  let s = pair[L()];
+  if (params) s = s.replace(/\{(\w+)\}/g, (m, k) => k in params ? esc(params[k]) : m);
+  return s;
+}
+const WD = { en: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], hi: ["रवि", "सोम", "मंगल", "बुध", "गुरु", "शुक्र", "शनि"] };
+const MO = { en: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+             hi: ["जन", "फ़र", "मार्च", "अप्रै", "मई", "जून", "जुला", "अग", "सित", "अक्टू", "नव", "दिस"] };
+const fmtDate = s => { const d = new Date(...parts(s)); return `${WD[S.lang][d.getDay()]}, ${d.getDate()} ${MO[S.lang][d.getMonth()]}`; };
+const relDays = n => n === 0 ? t("today") : n === 1 ? t("tomorrow") : n < 0 ? t("past") : t("in_days", { n });
+
+// Demo-grade password hash (cyrb53). Data never leaves this device.
+function pwHash(user, pw) {
+  const str = `bloodlink:${user}:${pw}`;
+  let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+  for (let i = 0; i < str.length; i++) {
+    const ch = str.charCodeAt(i);
+    h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16);
+}
+
+// ---------- compatibility ----------
+const antigens = g => new Set(g.slice(0, -1).replace("O", "").split("").filter(Boolean));
+function canDonate(donor, recipient, comp = "rbc") {
+  const da = antigens(donor), ra = antigens(recipient);
+  const rhOk = donor.endsWith("-") || recipient.endsWith("+");
+  // Red cells: donor antigens ⊆ patient's. Platelets (plasma-based): patient antigens ⊆ donor's.
+  return rhOk && (comp === "platelets" ? [...ra].every(a => da.has(a)) : [...da].every(a => ra.has(a)));
+}
+function compatibleDonorGroups(r, comp = "rbc") {
+  const scarce = comp === "rbc" ? "O-" : "AB-";
+  const rank = g => (g !== r) * 100 + (g === scarce) * 10 + GROUPS.indexOf(g);
+  return GROUPS.filter(g => canDonate(g, r, comp)).sort((a, b) => rank(a) - rank(b));
+}
+const compatibleRecipientGroups = (d, comp = "rbc") => GROUPS.filter(g => canDonate(d, g, comp));
+
+// ---------- eligibility ----------
+function eligibility(d, comp = "rbc", on = today(), s = S.settings) {
+  const reasons = [];
+  if (d.age < s.min_age || d.age > s.max_age) reasons.push("reason_age");
+  if (d.weight < (comp === "platelets" ? s.platelet_min_weight : s.min_weight)) reasons.push("reason_weight");
+  if (!d.available) reasons.push("reason_unavailable");
+  let gap, last;
+  if (comp === "platelets") {
+    if (!d.plt) reasons.push("reason_not_platelet");
+    gap = s.gap_platelets; last = d.last_plt;
+  } else {
+    gap = d.sex === "M" ? s.gap_men : s.gap_women; last = d.last;
+  }
+  const next = last ? addDays(last, gap) : on;
+  if (next > on) reasons.push("reason_gap");
+  return { eligible: !reasons.length, reasons, gap, next_date: next > on ? next : on,
+           days_to_next: Math.max(0, diffDays(next, on)), days_since: last ? diffDays(on, last) : null };
+}
+const reasonList = rs => rs.map(r => t(r)).join(", ");
+
+// ---------- lookups & numbers ----------
+const proc = id => S.procedures.find(p => p.id === id);
+const donorById = id => S.donors.find(d => d.id === id);
+const orgById = id => S.orgs.find(o => o.id === id);
+const campById = id => S.camps.find(c => c.id === id);
+const busyIds = () => new Set([
+  ...S.invitations.filter(i => i.status === "invited" || i.status === "accepted").map(i => i.donor_id),
+  ...S.appointments.filter(a => a.status === "requested" || a.status === "scheduled").map(a => a.donor_id),
+]);
+function nums(p) {
+  const inv = S.invitations.filter(i => i.procedure_id === p.id);
+  return {
+    reserved: sum(S.reservations.filter(r => r.procedure_id === p.id), r => r.units),
+    booked: inv.filter(i => i.status === "accepted").length,
+    pending: inv.filter(i => i.status === "invited").length,
+  };
+}
+function statusFor(p) {
+  const n = nums(p);
+  return n.reserved >= p.units ? "green" : n.reserved + n.booked >= p.units ? "amber" : "red";
+}
+const byPriority = (a, b) => (b.emergency - a.emergency) || a.date.localeCompare(b.date) || a.id - b.id;
+
+function log(kind, procedure_id, params = {}) {
+  S.events.push({ id: ++S.seq.ev, ts: stamp(), kind, procedure_id, params });
+  if (S.events.length > 300) S.events.splice(0, S.events.length - 300);
+}
+
+// Nearest eligible, verified, compatible donors who are free and were never asked for this procedure.
+function backupDonors(p, limit) {
+  const groups = compatibleDonorGroups(p.group, p.comp);
+  const askedHere = new Set(S.invitations.filter(i => i.procedure_id === p.id).map(i => i.donor_id));
+  const busy = busyIds();
+  return S.donors
+    .filter(d => d.verified && groups.includes(d.group) && !askedHere.has(d.id) && !busy.has(d.id) && eligibility(d, p.comp).eligible)
+    .sort((a, b) => a.km - b.km)
+    .slice(0, limit);
+}
+
+// ---------- the heart: re-plan everything after any change ----------
+function rebalance() {
+  const td = today();
+  S.reservations = S.reservations.filter(r => r.source !== "stock");
+  const avail = {};
+  COMPONENTS.forEach(c => GROUPS.forEach(g => avail[c + g] = S.stock[c][g]));
+  S.reservations.forEach(r => avail[r.comp + r.group] = Math.max(0, avail[r.comp + r.group] - r.units));
+
+  const procs = S.procedures.filter(p => !p.done && p.date >= td).sort(byPriority);
+  const allocate = (p, groups) => {
+    let need = p.units - nums(p).reserved;
+    for (const g of groups) {
+      if (need <= 0) break;
+      const take = Math.min(need, avail[p.comp + g]);
+      if (take > 0) {
+        S.reservations.push({ id: ++S.seq.res, procedure_id: p.id, comp: p.comp, group: g, units: take, source: "stock" });
+        avail[p.comp + g] -= take; need -= take;
+      }
+    }
+  };
+  // Emergencies take any compatible unit; planned ones take exact groups (by date), then substitutes.
+  procs.filter(p => p.emergency).forEach(p => allocate(p, compatibleDonorGroups(p.group, p.comp)));
+  const planned = procs.filter(p => !p.emergency);
+  planned.forEach(p => allocate(p, [p.group]));
+  planned.forEach(p => allocate(p, compatibleDonorGroups(p.group, p.comp)));
+
+  const created = [];
+  for (const p of procs) {
+    const n = nums(p);
+    const shortfall = p.units - n.reserved - n.booked - n.pending;
+    if (shortfall > 0) {
+      const hadDropouts = S.invitations.some(i => i.procedure_id === p.id && (i.status === "declined" || i.status === "cancelled"));
+      const picks = backupDonors(p, shortfall);
+      picks.forEach(d => {
+        const inv = { id: ++S.seq.inv, procedure_id: p.id, donor_id: d.id, status: "invited", is_backup: hadDropouts, org_id: null, updated: stamp() };
+        S.invitations.push(inv); created.push(inv);
+      });
+      if (picks.length) log(hadDropouts ? "backup_invited" : "auto_invited", p.id, { code: p.code, n: picks.length });
+      const missing = shortfall - picks.length;
+      if (missing > 0 && p.no_donor_logged !== missing) log("no_donors", p.id, { code: p.code, n: missing });
+      p.no_donor_logged = missing > 0 ? missing : 0;
+    } else {
+      p.no_donor_logged = 0;
+      if (shortfall < 0 && n.pending > 0) {
+        // Withdraw automatic invitations before ones an organization sent personally.
+        const extra = S.invitations.filter(i => i.procedure_id === p.id && i.status === "invited")
+          .sort((a, b) => (!!a.org_id - !!b.org_id) || b.id - a.id).slice(0, Math.min(-shortfall, n.pending));
+        extra.forEach(i => { i.status = "withdrawn"; i.updated = stamp(); });
+        log("withdrawn", p.id, { code: p.code, n: extra.length });
+      }
+    }
+  }
+  for (const p of procs) {
+    const st = statusFor(p);
+    if (st !== p.status) {
+      log("status", p.id, { code: p.code, old: p.status || "", new: st });
+      const days = diffDays(p.date, td);
+      if (st === "red" && days >= 2 && p.status !== "red") log("early_warning", p.id, { code: p.code, days });
+      p.status = st;
+    }
+  }
+  return created;
+}
+
+// ---------- accounts ----------
+const demoUsername = name => name.split(" ")[0].toLowerCase();
+function authenticate(username, password) {
+  const u = S.users.find(x => x.username === username.trim().toLowerCase());
+  return u && u.pw === pwHash(u.username, password) ? u : null;
+}
+function accountErrors(username, password) {
+  const errors = [];
+  if (!/^[a-z0-9_.]{3,24}$/.test(username)) errors.push("err_username");
+  else if (S.users.some(u => u.username === username)) errors.push("err_username_taken");
+  if (password.length < 6) errors.push("err_password");
+  return errors;
+}
+function nextId(list, prefix) {
+  let n = list.length + 1;
+  while (list.some(x => x.id === `${prefix}${pad(n)}`)) n++;
+  return `${prefix}${pad(n)}`;
+}
+function registerDonor(f) {
+  const errors = [];
+  const name = (f.name || "").trim(), phone = (f.phone || "").replace(/[^\d+ ]/g, "").trim();
+  const age = Number(f.age), weight = Number(f.weight), km = Math.round(Number(f.distance_km) * 10) / 10;
+  const username = (f.username || "").trim().toLowerCase(), password = f.password || "";
+  if (name.length < 2) errors.push("err_name");
+  if (digits(phone).length < 10) errors.push("err_phone");
+  if (!GROUPS.includes(f.blood_group)) errors.push("err_group");
+  if (!["M", "F"].includes(f.sex)) errors.push("err_sex");
+  if (!(age >= 16 && age <= 80)) errors.push("err_age");
+  if (!(weight >= 30 && weight <= 200)) errors.push("err_weight");
+  if (!(f.distance_km !== "" && km >= 0 && km <= 200)) errors.push("err_distance");
+  if (!f.consent) errors.push("err_consent");
+  errors.push(...accountErrors(username, password));
+  let org = null;
+  const code = (f.org_code || "").trim().toUpperCase();
+  if (code) { org = S.orgs.find(o => o.code === code); if (!org) errors.push("err_org_code"); }
+  if (errors.length) return { errors };
+  const id = nextId(S.donors, "D");
+  S.donors.push({ id, name: name.slice(0, 60), phone: phone.slice(0, 20), group: f.blood_group, sex: f.sex, age, weight,
+                  last: null, last_plt: null, km, area: (f.area || "").trim().slice(0, 40) || "—", donations: 0,
+                  plt: !!f.platelet_donor, verified: false, org_id: org ? org.id : null, available: true, created: stamp() });
+  S.users.push({ username, pw: pwHash(username, password), role: "donor", ref: id, name: name.slice(0, 60) });
+  log("donor_signup", null, { donor: id, group: f.blood_group });
+  return { id, errors: [] };
+}
+function orgCode(name) {
+  const letters = name.toUpperCase().replace(/[^A-Z]/g, "").slice(0, 4) || "ORG";
+  let n = 1;
+  while (S.orgs.some(o => o.code === `${letters}${pad(n)}`)) n++;
+  return `${letters}${pad(n)}`;
+}
+function registerOrg(f) {
+  const errors = [];
+  const name = (f.name || "").trim(), contact = (f.contact_name || "").trim(), city = (f.city || "").trim();
+  const phone = (f.phone || "").replace(/[^\d+ ]/g, "").trim();
+  const username = (f.username || "").trim().toLowerCase(), password = f.password || "";
+  if (name.length < 3) errors.push("err_org_name");
+  if (!ORG_KINDS.includes(f.kind)) errors.push("err_org_kind");
+  if (contact.length < 2) errors.push("err_name");
+  if (digits(phone).length < 10) errors.push("err_phone");
+  if (city.length < 2) errors.push("err_city");
+  errors.push(...accountErrors(username, password));
+  if (errors.length) return { errors };
+  const id = nextId(S.orgs, "O");
+  S.orgs.push({ id, name: name.slice(0, 60), kind: f.kind, code: orgCode(name), contact_name: contact.slice(0, 60), phone: phone.slice(0, 20), city: city.slice(0, 40) });
+  S.users.push({ username, pw: pwHash(username, password), role: "org", ref: id, name: name.slice(0, 60) });
+  log("org_signup", null, { org: name.slice(0, 60) });
+  return { id, errors: [] };
+}
+
+// ---------- hospital ----------
+function nextCode() {
+  let n = Math.max(0, ...S.procedures.map(p => p.id));
+  while (S.procedures.some(p => p.code === `BL-${100 + n}`) || n === 0) n++;
+  return `BL-${100 + n}`;
+}
+function addProcedure(name, kind, date, group, units, emergency = false, comp = "rbc") {
+  const p = { id: ++S.seq.proc, code: nextCode(), patient: name.trim().slice(0, 60) || "—", kind, comp, date, group,
+              units: Math.max(1, Math.min(20, units | 0)), emergency, status: null, done: false };
+  S.procedures.push(p);
+  log(emergency ? "emergency" : "created", p.id, { code: p.code, group, units: p.units, component: comp });
+  rebalance();
+  return p.code;
+}
+function completeProcedure(id) {
+  const p = proc(id);
+  if (!p || p.done || p.status !== "green") return false;
+  S.reservations.filter(r => r.procedure_id === id).forEach(r => S.stock[r.comp][r.group] = Math.max(0, S.stock[r.comp][r.group] - r.units));
+  S.reservations = S.reservations.filter(r => r.procedure_id !== id);
+  S.invitations.filter(i => i.procedure_id === id && (i.status === "invited" || i.status === "accepted"))
+    .forEach(i => { i.status = "withdrawn"; i.updated = stamp(); });
+  p.done = true;
+  log("completed", id, { code: p.code });
+  rebalance();
+  return true;
+}
+
+// ---------- donor ----------
+function donorRespond(invId, donorId, action) {
+  const flow = { accept: ["invited", "accepted"], decline: ["invited", "declined"], cancel: ["accepted", "cancelled"] }[action];
+  const inv = S.invitations.find(i => i.id === invId && i.donor_id === donorId);
+  if (!flow || !inv || inv.status !== flow[0]) return { ok: false };
+  inv.status = flow[1]; inv.updated = stamp();
+  const p = proc(inv.procedure_id);
+  log(`donor_${flow[1]}`, p.id, { code: p.code, donor: donorId });
+  const created = rebalance();
+  return { ok: true, code: p.code, backup: created.filter(i => i.procedure_id === p.id).length };
+}
+function recordDonation(d, comp) {
+  if (comp === "platelets") d.last_plt = today(); else d.last = today();
+  d.donations += 1; d.verified = true;
+  S.stock[comp][d.group] += 1;
+}
+function receiveDonation(invId) {
+  const inv = S.invitations.find(i => i.id === invId && i.status === "accepted");
+  if (!inv) return false;
+  const d = donorById(inv.donor_id), p = proc(inv.procedure_id);
+  inv.status = "received"; inv.updated = stamp();
+  recordDonation(d, p.comp);
+  S.reservations.push({ id: ++S.seq.res, procedure_id: p.id, comp: p.comp, group: d.group, units: 1, source: "donation", invitation_id: inv.id });
+  log("received", p.id, { code: p.code, group: d.group, component: p.comp });
+  rebalance();
+  return true;
+}
+
+// ---------- appointments: request -> check -> schedule -> donate ----------
+function requestAppointment(donorId, comp, date, time, campId) {
+  if (!COMPONENTS.includes(comp)) return { ok: false, reasons: ["err_component"] };
+  const d = donorById(donorId);
+  if (!d) return { ok: false, reasons: ["err_generic"] };
+  if (campId) {
+    const c = campById(campId);
+    if (!c || c.status !== "approved" || c.date < today()) return { ok: false, reasons: ["err_camp"] };
+    date = c.date; time = c.start_time;
+    if (comp === "platelets") return { ok: false, reasons: ["err_camp_platelets"] };
+  }
+  if (!isDate(date) || date < today() || date > addDays(today(), 90) || !TIME_SLOTS.includes(time)) return { ok: false, reasons: ["err_date"] };
+  if (busyIds().has(donorId)) return { ok: false, reasons: ["reason_has_booking"] };
+  const el = eligibility(d, comp, date);
+  const status = el.eligible ? "requested" : "not_eligible";
+  S.appointments.push({ id: ++S.seq.appt, donor_id: donorId, comp, camp_id: campId || null, date, time, status, reasons: el.reasons, updated: stamp() });
+  if (el.eligible) log("appt_requested", null, { donor: donorId, component: comp, date });
+  return { ok: el.eligible, reasons: el.reasons, next_date: el.next_date, checked: true };
+}
+function approveAppointment(id, date, time) {
+  const a = S.appointments.find(x => x.id === id && x.status === "requested");
+  if (!a) return { ok: false, reasons: ["err_generic"] };
+  if (a.camp_id) { date = a.date; time = a.time; }
+  if (!isDate(date) || date < today() || !TIME_SLOTS.includes(time)) return { ok: false, reasons: ["err_date"] };
+  const el = eligibility(donorById(a.donor_id), a.comp, date);
+  if (!el.eligible) return { ok: false, reasons: el.reasons };
+  Object.assign(a, { status: "scheduled", date, time, updated: stamp() });
+  log("appt_scheduled", null, { donor: a.donor_id, date, time });
+  rebalance();   // the donor is now booked, so the engine won't double-invite them
+  return { ok: true };
+}
+function setAppointmentStatus(id, status, donorId = null) {
+  const allowed = { rejected: ["requested"], cancelled: ["requested", "scheduled"], no_show: ["scheduled"], donated: ["scheduled"] }[status];
+  const a = S.appointments.find(x => x.id === id);
+  if (!allowed || !a || !allowed.includes(a.status) || (donorId && a.donor_id !== donorId)) return false;
+  a.status = status; a.updated = stamp();
+  if (status === "donated") {
+    const d = donorById(a.donor_id);
+    recordDonation(d, a.comp);
+    log("appt_donated", null, { donor: a.donor_id, group: d.group, component: a.comp });
+  } else log(`appt_${status}`, null, { donor: a.donor_id });
+  rebalance();
+  return true;
+}
+
+// ---------- organizations ----------
+function orgInvite(orgId, procId, donorId) {
+  const p = proc(procId), d = donorById(donorId);
+  if (!p || p.done || p.date < today() || !d || d.org_id !== orgId) return "err_generic";
+  const n = nums(p);
+  if (p.units - n.reserved - n.booked <= 0) return "err_need_covered";
+  if (!d.verified) return "reason_unverified";
+  if (!canDonate(d.group, p.group, p.comp)) return "err_incompatible";
+  if (!eligibility(d, p.comp).eligible) return "not_eligible";
+  if (busyIds().has(d.id) || S.invitations.some(i => i.procedure_id === procId && i.donor_id === donorId)) return "reason_has_booking";
+  S.invitations.push({ id: ++S.seq.inv, procedure_id: procId, donor_id: donorId, status: "invited", is_backup: false, org_id: orgId, updated: stamp() });
+  log("org_invited", procId, { code: p.code, org: orgById(orgId).name });
+  rebalance();
+  return "ok";
+}
+function requestCamp(orgId, title, venue, date, start, expected) {
+  const errors = [];
+  if (!isDate(date) || date <= today() || date > addDays(today(), 180)) errors.push("err_camp_date");
+  if (!TIME_SLOTS.includes(start)) errors.push("err_date");
+  if (title.trim().length < 3 || venue.trim().length < 3) errors.push("err_camp_fields");
+  if (!(expected >= 5 && expected <= 1000)) errors.push("err_expected");
+  if (errors.length) return errors;
+  S.camps.push({ id: ++S.seq.camp, org_id: orgId, title: title.trim().slice(0, 60), venue: venue.trim().slice(0, 80), date, start_time: start, expected, status: "requested" });
+  log("camp_requested", null, { org: orgById(orgId).name, date });
+  return [];
+}
+function setCampStatus(id, status) {
+  const c = campById(id);
+  if (!["approved", "rejected"].includes(status) || !c || c.status !== "requested") return false;
+  c.status = status;
+  log(`camp_${status}`, null, { org: orgById(c.org_id).name, date: c.date });
+  return true;
+}
+
+// ---------- blood bank ----------
+function setStock(values) {
+  const changes = [];
+  for (const c of COMPONENTS) for (const g of GROUPS) {
+    const directed = sum(S.reservations.filter(r => r.source === "donation" && r.comp === c && r.group === g), r => r.units);
+    const v = Math.max(directed, 0, values[c][g] | 0);
+    if (v !== S.stock[c][g]) { changes.push(`${c === "platelets" ? "PLT " : ""}${g} ${S.stock[c][g]}→${v}`); S.stock[c][g] = v; }
+  }
+  if (changes.length) log("stock", null, { changes: changes.join(", ") });
+  rebalance();
+}
+function verifyDonor(id) {
+  const d = donorById(id);
+  if (!d || d.verified) return false;
+  d.verified = true;
+  log("verified", null, { donor: id });
+  rebalance();
+  return true;
+}
+
+// ---------- queries ----------
+function campsList({ org_id = null, upcoming = false, status = null } = {}) {
+  return S.camps
+    .filter(c => (!org_id || c.org_id === org_id) && (!upcoming || c.date >= today()) && (!status || c.status === status))
+    .map(c => {
+      const o = orgById(c.org_id), mine = S.appointments.filter(a => a.camp_id === c.id);
+      return { ...c, org_name: o.name, org_kind: o.kind,
+               booked: mine.filter(a => a.status === "scheduled" || a.status === "requested").length,
+               donated: mine.filter(a => a.status === "donated").length };
+    })
+    .sort((a, b) => a.date.localeCompare(b.date));
+}
+function orgDashboard(orgId) {
+  const busy = busyIds();
+  const members = S.donors.filter(d => d.org_id === orgId).sort((a, b) => a.name.localeCompare(b.name))
+    .map(d => ({ ...d, elig_rbc: eligibility(d, "rbc"), elig_plt: eligibility(d, "platelets"), busy: busy.has(d.id) }));
+  const td = today();
+  const needs = [];
+  for (const p of S.procedures.filter(p => !p.done && p.date >= td).sort(byPriority)) {
+    const n = nums(p), gap = p.units - n.reserved - n.booked;
+    if (gap <= 0) continue;
+    const asked = new Set(S.invitations.filter(i => i.procedure_id === p.id).map(i => i.donor_id));
+    const key = p.comp === "platelets" ? "elig_plt" : "elig_rbc";
+    needs.push({ p, n, gap,
+      matches: members.filter(m => m.verified && !m.busy && !asked.has(m.id) && canDonate(m.group, p.group, p.comp) && m[key].eligible),
+      org_invites: S.invitations.filter(i => i.procedure_id === p.id && i.org_id === orgId && ["invited", "accepted", "received"].includes(i.status)) });
+  }
+  const memberIds = new Set(members.map(m => m.id));
+  return {
+    members, needs,
+    stats: {
+      members: members.length,
+      ready: members.filter(m => m.verified && m.elig_rbc.eligible && !m.busy).length,
+      units: S.invitations.filter(i => i.status === "received" && memberIds.has(i.donor_id)).length
+           + S.appointments.filter(a => a.status === "donated" && memberIds.has(a.donor_id)).length,
+      helped: new Set(S.invitations.filter(i => i.org_id === orgId && (i.status === "accepted" || i.status === "received")).map(i => i.procedure_id)).size,
+    },
+  };
+}
+function insights() {
+  const td = today();
+  const upcoming = S.procedures.filter(p => !p.done && p.date >= td);
+  const completed = S.procedures.filter(p => p.done).length;
+  const ev = k => S.events.filter(e => e.kind === k).length;
+  const by = { red: 0, amber: 0, green: 0 };
+  upcoming.forEach(p => by[p.status]++);
+  const ready = by.green + completed, total = upcoming.length + completed;
+  const invites = S.invitations.length;
+  const minutes = invites * MIN_INVITE + ev("status") * MIN_STATUS + ev("early_warning") * MIN_WARNING;
+  return { ready, total, pct: total ? Math.round(100 * ready / total) : 0, by, warnings: ev("early_warning"),
+           invites, backups: ev("backup_invited"), received: ev("received") + ev("appt_donated"),
+           org_invites: ev("org_invited"), platelets: upcoming.filter(p => p.comp === "platelets").length, minutes };
+}
+
+// ---------- demo data (all fictional) ----------
+const DONORS = [
+  // id, name, phone, group, sex, age, kg, days since whole blood, km, area, donations, platelets?, org
+  ["D01", "Arjun Mehta", "+91 90000 00101", "B+", "M", 29, 72, 200, 2.1, "Shastri Nagar", 4, 0, null],
+  ["D02", "Kabir Singh", "+91 90000 00102", "B+", "M", 34, 80, 150, 3.4, "Civil Lines", 2, 1, null],
+  ["D03", "Priya Sharma", "+91 90000 00103", "O+", "F", 26, 55, 140, 1.8, "Model Town", 3, 0, "O01"],
+  ["D04", "Neha Verma", "+91 90000 00104", "B-", "F", 31, 58, null, 4.6, "Rajpur Road", 0, 0, null],
+  ["D05", "Rohit Das", "+91 90000 00105", "A+", "M", 41, 76, 30, 1.2, "Lake View", 9, 0, null],
+  ["D06", "Sana Khan", "+91 90000 00106", "O-", "F", 24, 52, 180, 5.2, "Old City", 1, 0, "O01"],
+  ["D07", "Vikram Rao", "+91 90000 00107", "AB+", "M", 38, 85, 400, 2.7, "Station Road", 6, 1, "O02"],
+  ["D08", "Anjali Iyer", "+91 90000 00108", "A-", "F", 29, 49, 200, 6.1, "Green Park", 2, 0, null],
+  ["D09", "Imran Qureshi", "+91 90000 00109", "B+", "M", 45, 90, 100, 7.5, "Nehru Colony", 5, 1, "O02"],
+  ["D10", "Meera Nair", "+91 90000 00110", "A+", "F", 35, 60, 250, 3.9, "Sector 9", 3, 0, null],
+  ["D11", "Dev Patel", "+91 90000 00111", "O+", "M", 22, 68, null, 2.2, "University", 0, 1, "O01"],
+  ["D12", "Farah Ali", "+91 90000 00112", "AB-", "F", 30, 57, 365, 8.0, "Hill Top", 1, 0, "O02"],
+  ["D13", "Rahul Bansal", "+91 90000 00113", "O+", "M", 27, 70, null, 3.0, "Sector 4", 0, 0, null],
+];
+const ORGS = [
+  ["O01", "Seva Youth Club", "ngo", "SEVA01", "Kavya Rao", "+91 90000 00201", "Demo City"],
+  ["O02", "TechNova Pvt Ltd (CSR)", "company", "TECH01", "Arvind Gupta", "+91 90000 00202", "Demo City"],
+];
+const DEMO_ACCOUNTS = [
+  ["hospital", "hospital123", "hospital", null, "City General Hospital"],
+  ["bloodbank", "bank123", "admin", null, "Central Blood Bank"],
+  ["seva", "org123", "org", "O01", "Seva Youth Club"],
+  ["technova", "org123", "org", "O02", "TechNova Pvt Ltd (CSR)"],
+];
+const DONOR_PW = "donor123";
+
+function freshState(lang = "en", roles = {}) {
+  const td = today();
+  S = {
+    v: 2, lang, roles, code: "",
+    users: [], settings: { ...DEFAULTS },
+    orgs: ORGS.map(([id, name, kind, code, contact_name, phone, city]) => ({ id, name, kind, code, contact_name, phone, city })),
+    donors: DONORS.map(([id, name, phone, group, sex, age, weight, ago, km, area, donations, plt, org_id]) =>
+      ({ id, name, phone, group, sex, age, weight, last: ago === null ? null : addDays(td, -ago), last_plt: null, km, area,
+         donations, plt: !!plt, verified: id !== "D13", org_id, available: true, created: stamp() })),
+    stock: { rbc: { "O-": 0, "O+": 2, "A-": 0, "A+": 1, "B-": 0, "B+": 0, "AB-": 1, "AB+": 3 },
+             platelets: { "O-": 0, "O+": 1, "A-": 0, "A+": 1, "B-": 0, "B+": 0, "AB-": 0, "AB+": 0 } },
+    procedures: [], invitations: [], reservations: [], camps: [], appointments: [], events: [],
+    seq: { proc: 0, inv: 0, res: 0, ev: 0, camp: 0, appt: 0 },
+  };
+  S.donors.forEach(d => { const u = demoUsername(d.name); S.users.push({ username: u, pw: pwHash(u, DONOR_PW), role: "donor", ref: d.id, name: d.name }); });
+  DEMO_ACCOUNTS.forEach(([u, pw, role, ref, name]) => S.users.push({ username: u, pw: pwHash(u, pw), role, ref, name }));
+
+  const dow = new Date(...parts(td)).getDay();
+  const toFriday = ((5 - dow) % 7 + 7) % 7 || 7;
+  [["Ramesh Kumar", "surgery", "rbc", toFriday, "B+", 2], ["Sunita Patil", "delivery", "rbc", 3, "O+", 2],
+   ["Aarav Joshi", "transfusion", "rbc", 2, "A+", 2], ["Gopal Saxena", "surgery", "rbc", 10, "AB+", 3],
+   ["Neha Gupta", "transfusion", "platelets", 2, "A+", 2]]
+    .forEach(([patient, kind, comp, days, group, units], i) =>
+      S.procedures.push({ id: ++S.seq.proc, code: `BL-${101 + i}`, patient, kind, comp, date: addDays(td, days), group, units, emergency: false, status: null, done: false }));
+  // Friday scenario: Kabir booked, Arjun invited. Aarav's transfusion: Meera booked.
+  [[1, "D02", "accepted"], [1, "D01", "invited"], [3, "D10", "accepted"]].forEach(([pid, donor_id, status]) =>
+    S.invitations.push({ id: ++S.seq.inv, procedure_id: pid, donor_id, status, is_backup: false, org_id: null, updated: stamp() }));
+  // One camp waiting for approval, one approved with Imran booked; new donor Rahul asked for a slot.
+  S.camps.push({ id: ++S.seq.camp, org_id: "O01", title: "Seva Sunday Blood Drive", venue: "Model Town Community Hall", date: addDays(td, 6), start_time: "10:00", expected: 40, status: "requested" });
+  S.camps.push({ id: ++S.seq.camp, org_id: "O02", title: "TechNova Donation Day", venue: "TechNova Campus, Sector 9", date: addDays(td, 12), start_time: "11:00", expected: 60, status: "approved" });
+  S.appointments.push({ id: ++S.seq.appt, donor_id: "D09", comp: "rbc", camp_id: 2, date: addDays(td, 12), time: "11:00", status: "scheduled", reasons: [], updated: stamp() });
+  S.appointments.push({ id: ++S.seq.appt, donor_id: "D13", comp: "rbc", camp_id: null, date: addDays(td, 1), time: "10:00", status: "requested", reasons: [], updated: stamp() });
+  rebalance();
+}
+
+// ---------- persistence (this device only) ----------
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+function load() {
+  try { const raw = localStorage.getItem(KEY); if (raw) { const x = JSON.parse(raw); if (x && x.v === 2) { S = x; return true; } } } catch (e) {}
+  return false;
+}
+
+// ======================================================================
+// Views
+// ======================================================================
+const badge = (st, big) => `<span class="badge badge-${st}${big ? " badge-big" : ""}"><svg><use href="#${{ red: "i-alert", amber: "i-clock", green: "i-check" }[st]}"/></svg>${t("status_" + st)}</span>`;
+const compTag = c => `<span class="tag tag-${c}">${c === "rbc" ? "🩸" : "🟡"} ${t("comp_" + c)}</span>`;
+const orgTag = id => id && orgById(id) ? `<span class="tag tag-org">🤝 ${esc(orgById(id).name)}</span>` : "";
+const newTag = d => d.verified ? "" : `<span class="tag tag-new">${t("unverified")}</span>`;
+const bagSvg = k => `<svg class="bag bag-${k}" viewBox="0 0 20 28"><use href="#i-bag"/></svg>`;
+function bags(units, r, b, pend) {
+  let html = `<div class="bags">`;
+  for (let i = 0; i < units; i++) html += bagSvg(i < r ? "reserved" : i < r + b ? "booked" : i < r + b + pend ? "invited" : "missing");
+  const rr = Math.min(r, units), bb = Math.min(b, units - rr);
+  return html + `</div><div class="bar"><span class="bar-green" style="width:${100 * rr / units}%"></span><span class="bar-amber" style="width:${100 * bb / units}%"></span></div>`;
+}
+const legend = () => `<div class="legend">${[["reserved", "legend_reserved"], ["booked", "legend_booked"], ["invited", "legend_invited"], ["missing", "legend_missing"]]
+  .map(([k, l]) => `<span>${bagSvg(k)}${t(l)}</span>`).join("")}</div>`;
+function evText(e) {
+  const p = { ...e.params };
+  if (e.kind === "status") {
+    p.old = p.old ? STR[`status_${p.old}_short`][L()] : STR.new_status[L()];
+    p.new = STR[`status_${p.new}_short`][L()];
+  }
+  p.component = p.component ? STR["comp_" + p.component][L()] : "";
+  if (p.date) p.date = fmtDate(p.date);
+  return t("ev_" + e.kind, p);
+}
+const eventsList = evs => `<ul class="events">${evs.length ? evs.map(e => `<li class="ev ev-${e.kind}"><time>${e.ts.slice(11, 16)}</time><span>${evText(e)}</span></li>`).join("") : `<li class="muted">${t("no_activity")}</li>`}</ul>`;
+const recent = n => S.events.slice(-n).reverse();
+const groupOptions = sel => GROUPS.map(g => `<option ${g === sel ? "selected" : ""}>${g}</option>`).join("");
+const slotOptions = sel => TIME_SLOTS.map(s => `<option ${s === sel ? "selected" : ""}>${s}</option>`).join("");
+const checklist = k => `<ul class="checklist">${t(k).split("|").map(x => `<li>${x}</li>`).join("")}</ul>`;
+const compToggle = () => `<div class="seg-toggle" role="radiogroup" aria-label="${t("component")}">${COMPONENTS.map(c =>
+  `<label><input type="radio" name="component" value="${c}" ${c === "rbc" ? "checked" : ""}><span>${t("comp_" + c)}</span></label>`).join("")}</div>`;
+const campMini = (cs, withOrg) => `<ul class="camp-mini">${cs.length ? cs.map(c => `<li><b>${esc(c.title)}</b><span>${fmtDate(c.date)} · ${c.start_time} · ${esc(c.venue)}</span><small class="muted">${withOrg ? "🤝 " : ""}${esc(c.org_name)}${withOrg === "counts" ? " · " + t("camp_counts", { booked: c.booked, donated: c.donated, expected: c.expected }) : ""}</small></li>`).join("") : `<li class="muted small">${t("org_no_camps")}</li>`}</ul>`;
+const mv = k => esc(memo[k] ?? "");
+const where = a => a.camp_id ? `${esc(campById(a.camp_id).title)} — ${esc(campById(a.camp_id).venue)}` : t("bank_name");
+
+const ROLE_OF = { hospital: "hospital", insights: "hospital", donor: "donor", donate: "donor", health: "donor",
+                  org: "org", "org-manage": "org", patient: "patient", guide: "patient", admin: "admin", appts: "admin", rules: "admin" };
+const SUBNAV = {
+  hospital: [["hospital", "nav_dashboard"], ["insights", "nav_insights"]],
+  donor: [["donor", "nav_dashboard"], ["donate", "nav_donate"], ["health", "nav_health"]],
+  org: [["org", "nav_org_help"], ["org-manage", "nav_org_manage"]],
+  patient: [["patient", "nav_status"], ["guide", "nav_guide"]],
+  admin: [["admin", "nav_stock"], ["appts", "nav_appts"], ["rules", "nav_rules"]],
+};
+
+function header(view) {
+  const role = ROLE_OF[view], signed = Object.keys(S.roles).length > 0;
+  return `<header class="topbar"><div class="topbar-inner">
+    <a class="brand" href="#" data-go=""><svg class="brand-drop"><use href="#i-drop"/></svg><span>BloodLink</span></a>
+    ${role ? `<span class="role-chip">${ICON[role]} ${t("role_" + role)}</span>` : ""}
+    <div class="topbar-actions">
+      <div class="lang-toggle" role="group" aria-label="Language">
+        <a href="#${esc(view)}" data-lang="en" class="${S.lang === "en" ? "on" : ""}">English</a>
+        <a href="#${esc(view)}" data-lang="hi" class="${S.lang === "hi" ? "on" : ""}">हिन्दी</a>
+      </div>
+      ${role ? `<a class="btn-ghost small" href="#" data-go="">${t("switch_role")}</a>` : ""}
+      ${signed ? `<a class="btn-ghost small" href="#" data-act="logout">${t("logout")}</a>` : ""}
+    </div></div>
+    ${role ? `<nav class="subnav"><div class="subnav-inner">${SUBNAV[role].map(([v, l]) => `<a href="#${v}" class="${v === view ? "on" : ""}">${t(l)}</a>`).join("")}</div></nav>` : ""}
+  </header>`;
+}
+const footer = () => `<footer class="footer"><div class="wrap footer-inner"><span>⚠ ${t("disclaimer")}</span>
+  <button class="btn-ghost small" data-act="reset">↺ ${t("reset_demo")}</button></div></footer>`;
+
+// ---------- login & sign-up ----------
+function viewLogin() {
+  const order = { hospital: 0, admin: 1, donor: 2, org: 3 };
+  const accounts = [...DEMO_ACCOUNTS.map(([u, p, r, , name]) => [u, p, r, name]),
+                    ...DONORS.slice(0, 4).map(d => [demoUsername(d[1]), DONOR_PW, "donor", d[1]])]
+    .sort((a, b) => order[a[2]] - order[b[2]]);
+  const signed = Object.keys(S.roles);
+  return `<section class="login-hero">
+    <div class="login-intro">
+      <h1>${t("tagline")}</h1><p class="lead">${t("subtag")}</p>
+      <div class="hero-states">
+        <span class="badge badge-red"><svg><use href="#i-alert"/></svg>${t("status_red_short")}</span><span class="arrow">→</span>
+        <span class="badge badge-amber"><svg><use href="#i-clock"/></svg>${t("status_amber_short")}</span><span class="arrow">→</span>
+        <span class="badge badge-green"><svg><use href="#i-check"/></svg>${t("status_green_short")}</span>
+      </div>
+      <ul class="dept-list">${["hospital", "admin", "donor", "org", "patient"].map(r =>
+        `<li><span>${ICON[r]}</span><div><b>${t("role_" + r)}</b><small>${t("role_" + r + "_desc")}</small></div></li>`).join("")}</ul>
+    </div>
+    <div class="login-cards">
+      <form class="card login-card" data-form="login">
+        <h2>${t("login_title")}</h2><p class="small muted">${t("login_sub")}</p>
+        <label class="field"><span>${t("username")}</span><input id="username" name="username" value="${mv("username")}" autocomplete="username" autocapitalize="none" required></label>
+        <label class="field"><span>${t("password")}</span><input id="password" name="password" type="password" autocomplete="current-password" required></label>
+        <button class="btn btn-primary wide" type="submit">${t("login_btn")} →</button>
+        <div class="signup-links"><a href="#signup-donor">🩸 ${t("signup_donor_cta")}</a><a href="#signup-org">🤝 ${t("signup_org_cta")}</a></div>
+      </form>
+      <form class="card" id="patient-login" data-form="patient-login">
+        <h2>👪 ${t("patient_login_title")}</h2><p class="small muted">${t("patient_login_sub")}</p>
+        <div class="code-form tight"><input name="code" placeholder="BL-101" aria-label="${t("patient_code")}" autocomplete="off" autocapitalize="characters" required>
+          <button class="btn btn-primary" type="submit">${t("check")}</button></div>
+      </form>
+    </div>
+  </section>
+  ${signed.length ? `<section class="card continue"><h2>${t("signed_in_as")}</h2><div class="continue-row">${signed.map(r =>
+    `<a class="btn btn-secondary" href="#${HOME[r]}">${ICON[r]} ${t("role_" + r)} →</a>`).join("")}</div></section>` : ""}
+  <details class="card demo-accounts" open><summary><h2>${t("demo_accounts")}</h2></summary>
+    <p class="small muted">${t("demo_accounts_sub")}</p>
+    <div class="table-scroll"><table class="table compact keep-cols">
+      <thead><tr><th>${t("department")}</th><th>${t("username")}</th><th>${t("password")}</th><th></th></tr></thead>
+      <tbody>${accounts.map(([u, p, r, name]) => `<tr><td>${ICON[r]} ${t("role_" + r)}<br><span class="muted small">${esc(name)}</span></td>
+        <td><code>${u}</code></td><td><code>${p}</code></td>
+        <td><button type="button" class="btn-ghost small" data-act="fill" data-u="${u}" data-p="${p}">${t("use_account")}</button></td></tr>`).join("")}</tbody>
+    </table></div>
+    <p class="small muted">${t("demo_more_donors")}</p>
+  </details>
+  <p class="app-note">${t("offline_note")}</p>`;
+}
+
+const flowSteps = stage => `<ol class="flow-steps">${["flow_signup", "flow_request", "flow_check", "flow_schedule", "flow_donate"].map((k, i) =>
+  `<li class="${stage >= [1, 3, 3, 4, 5][i] ? "on" : ""}"><b>${i + 1}</b>${t(k)}</li>`).join("")}</ol>`;
+
+function viewSignupDonor() {
+  return `<div class="narrow"><a class="back" href="#">← ${t("back_to_login")}</a>
+    <h1>🩸 ${t("signup_donor_title")}</h1><p class="muted">${t("signup_donor_sub")}</p>${flowSteps(1)}
+    <form class="card" data-form="signup-donor">
+      <h2>${t("about_you")}</h2>
+      <label class="field"><span>${t("full_name")}</span><input name="name" value="${mv("name")}" required maxlength="60" autocomplete="name"></label>
+      <div class="row">
+        <label class="field"><span>${t("phone")}</span><input name="phone" value="${mv("phone")}" required inputmode="tel" autocomplete="tel" placeholder="+91 9xxxx xxxxx"></label>
+        <label class="field"><span>${t("blood_group")}</span><select name="blood_group" required><option value="">—</option>${groupOptions(memo.blood_group)}</select></label>
+      </div>
+      <div class="row">
+        <label class="field"><span>${t("sex")}</span><select name="sex" required><option value="">—</option>
+          <option value="M" ${memo.sex === "M" ? "selected" : ""}>${t("male")}</option><option value="F" ${memo.sex === "F" ? "selected" : ""}>${t("female")}</option></select></label>
+        <label class="field"><span>${t("age")}</span><input name="age" type="number" min="16" max="80" value="${mv("age")}" required inputmode="numeric"></label>
+        <label class="field"><span>${t("weight_kg")}</span><input name="weight" type="number" min="30" max="200" step="0.5" value="${mv("weight")}" required inputmode="decimal"></label>
+      </div>
+      <div class="row">
+        <label class="field"><span>${t("area")}</span><input name="area" value="${mv("area")}" maxlength="40" placeholder="e.g. Model Town"></label>
+        <label class="field"><span>${t("distance_km")}</span><input name="distance_km" type="number" min="0" max="200" step="0.1" value="${mv("distance_km")}" required inputmode="decimal"></label>
+      </div>
+      <label class="check"><input type="checkbox" name="platelet_donor" ${memo.platelet_donor ? "checked" : ""}>
+        <span><b>${t("platelet_willing")}</b><br><small class="muted">${t("platelet_willing_sub")}</small></span></label>
+      <label class="field"><span>${t("org_code_optional")}</span><input name="org_code" value="${mv("org_code")}" maxlength="12" autocapitalize="characters" placeholder="SEVA01"></label>
+      <h2 class="section-title">${t("your_login")}</h2>
+      <div class="row">
+        <label class="field"><span>${t("username")}</span><input name="username" value="${mv("username")}" required minlength="3" maxlength="24" autocapitalize="none" autocomplete="username"></label>
+        <label class="field"><span>${t("password")}</span><input name="password" type="password" required minlength="6" autocomplete="new-password"></label>
+      </div>
+      <p class="small muted">${t("username_hint")}</p>
+      <label class="check"><input type="checkbox" name="consent" required ${memo.consent ? "checked" : ""}><span>${t("consent_text")}</span></label>
+      <button class="btn btn-primary wide" type="submit">${t("signup_btn")} →</button>
+    </form></div>`;
+}
+
+function viewSignupOrg() {
+  return `<div class="narrow"><a class="back" href="#">← ${t("back_to_login")}</a>
+    <h1>🤝 ${t("signup_org_title")}</h1><p class="muted">${t("signup_org_sub")}</p>
+    <div class="org-benefits"><div><b>🏥</b><span>${t("org_benefit_1")}</span></div><div><b>📣</b><span>${t("org_benefit_2")}</span></div><div><b>🏕️</b><span>${t("org_benefit_3")}</span></div></div>
+    <form class="card" data-form="signup-org">
+      <label class="field"><span>${t("org_name")}</span><input name="name" value="${mv("name")}" required maxlength="60"></label>
+      <div class="row">
+        <label class="field"><span>${t("org_kind")}</span><select name="kind" required>${ORG_KINDS.map(k => `<option value="${k}" ${memo.kind === k ? "selected" : ""}>${t("org_kind_" + k)}</option>`).join("")}</select></label>
+        <label class="field"><span>${t("city")}</span><input name="city" value="${mv("city")}" required maxlength="40"></label>
+      </div>
+      <div class="row">
+        <label class="field"><span>${t("contact_person")}</span><input name="contact_name" value="${mv("contact_name")}" required maxlength="60"></label>
+        <label class="field"><span>${t("phone")}</span><input name="phone" value="${mv("phone")}" required inputmode="tel"></label>
+      </div>
+      <h2 class="section-title">${t("your_login")}</h2>
+      <div class="row">
+        <label class="field"><span>${t("username")}</span><input name="username" value="${mv("username")}" required minlength="3" maxlength="24" autocapitalize="none"></label>
+        <label class="field"><span>${t("password")}</span><input name="password" type="password" required minlength="6" autocomplete="new-password"></label>
+      </div>
+      <p class="small muted">${t("username_hint")}</p>
+      <button class="btn btn-primary wide" type="submit">${t("signup_org_btn")} →</button>
+    </form></div>`;
+}
+
+// ---------- hospital ----------
+function viewHospital() {
+  const td = today();
+  const procs = S.procedures.filter(p => !p.done).sort(byPriority);
+  const count = s => procs.filter(p => p.status === s).length;
+  const card = p => {
+    const n = nums(p), days = diffDays(p.date, td);
+    const invs = S.invitations.filter(i => i.procedure_id === p.id && ["invited", "accepted", "received"].includes(i.status));
+    const shelf = {};
+    S.reservations.filter(r => r.procedure_id === p.id && r.source === "stock").forEach(r => shelf[r.group] = (shelf[r.group] || 0) + r.units);
+    const rows = [
+      ...Object.entries(shelf).map(([g, u]) => `<li><span class="dot dot-green"></span>${u} × ${g} — ${t("from_stock")}</li>`),
+      ...invs.map(i => {
+        const d = donorById(i.donor_id);
+        const body = (i.status === "accepted" || i.status === "received")
+          ? `<span class="dot ${i.status === "received" ? "dot-green" : "dot-amber"}"></span><b>${esc(d.name)}</b> · ${d.group} · <a href="tel:${esc(d.phone.replace(/ /g, ""))}">${esc(d.phone)}</a> · ${t("inv_" + i.status)}`
+          : `<span class="dot dot-dashed"></span><svg class="lock"><use href="#i-lock"/></svg>${t("hidden_donor", { id: d.id, km: d.km })} · ${d.group}`;
+        return `<li>${body}${i.is_backup ? ` <span class="tag tag-backup">${t("backup_tag")}</span>` : ""} ${orgTag(i.org_id)}</li>`;
+      }),
+    ];
+    return `<article class="proc proc-${p.status}${p.emergency ? " proc-emergency" : ""}">
+      <div class="proc-top"><div>
+        <div class="proc-code">${p.emergency ? `<span class="tag tag-emergency"><svg><use href="#i-siren"/></svg>${t("kind_emergency")}</span>` : ""}<b>${p.code}</b> · ${p.emergency ? t("emergency_patient") : esc(p.patient)} ${compTag(p.comp)}</div>
+        <div class="proc-meta">${p.emergency ? "" : `<span class="tag">${t("kind_" + p.kind)}</span>`}<span>${fmtDate(p.date)} · <b>${relDays(days)}</b></span></div>
+      </div><div class="proc-group"><span class="group-pill">${p.group}</span><small>${p.units} ${p.units > 1 ? t("units") : t("unit")}</small></div></div>
+      <div class="proc-mid">${badge(p.status)}<span class="muted small">${t("units_of", { a: Math.min(n.reserved, p.units), b: p.units })}</span></div>
+      ${bags(p.units, n.reserved, n.booked, n.pending)}
+      <details class="proc-details" ${p.status !== "green" ? "open" : ""}>
+        <summary>${t("donors")} &amp; ${t("reserved").toLowerCase()}</summary>
+        <ul class="donor-rows">${rows.length ? rows.join("") : `<li class="muted">${t("no_donors_yet")}</li>`}</ul>
+        <p class="privacy"><svg class="lock"><use href="#i-lock"/></svg>${t("privacy_note")}</p>
+        <div class="proc-foot"><span class="muted small">${t("share_code", { code: p.code })}</span>
+          ${p.status === "green" ? `<button class="btn-ghost small" data-act="done" data-id="${p.id}">✓ ${t("mark_done")}</button>` : ""}</div>
+      </details></article>`;
+  };
+  return `<div class="page-head"><div><h1>${t("upcoming")}</h1><p class="muted">${t("hospital_name")} · ${t("upcoming_sub")}</p></div>
+    <div class="summary">
+      <span class="sum sum-red"><svg><use href="#i-alert"/></svg><b>${count("red")}</b> ${t("summary_red")}</span>
+      <span class="sum sum-amber"><svg><use href="#i-clock"/></svg><b>${count("amber")}</b> ${t("summary_amber")}</span>
+      <span class="sum sum-green"><svg><use href="#i-check"/></svg><b>${count("green")}</b> ${t("summary_green")}</span>
+    </div></div>
+  <div class="layout-2"><section>${legend()}<div class="proc-list">${procs.map(card).join("")}</div></section>
+  <aside class="side">
+    <form class="card emergency-card" data-form="emergency">
+      <h2><svg><use href="#i-siren"/></svg>${t("emergency_title")}</h2><p class="small">${t("emergency_sub")}</p>
+      ${compToggle()}
+      <div class="row">
+        <label class="field"><span>${t("blood_group")}</span><select name="group">${groupOptions("O+")}</select></label>
+        <label class="field"><span>${t("units_needed")}</span><input type="number" name="units" value="2" min="1" max="20"></label>
+      </div>
+      <button class="btn btn-emergency" type="submit"><svg><use href="#i-siren"/></svg>${t("emergency_btn")}</button>
+    </form>
+    <form class="card" data-form="add">
+      <h2>${t("add_procedure")}</h2>
+      <label class="field"><span>${t("patient_name")}</span><input name="name" required maxlength="60" placeholder="e.g. Kavita R."></label>
+      <div class="row">
+        <label class="field"><span>${t("procedure_type")}</span><select name="kind">${KINDS.map(k => `<option value="${k}">${t("kind_" + k)}</option>`).join("")}</select></label>
+        <label class="field"><span>${t("date")}</span><input type="date" name="date" value="${addDays(td, 5)}" min="${td}" required></label>
+      </div>
+      ${compToggle()}
+      <div class="row">
+        <label class="field"><span>${t("blood_group")}</span><select name="group">${groupOptions("O-")}</select></label>
+        <label class="field"><span>${t("units_needed")}</span><input type="number" name="units" value="2" min="1" max="20" required></label>
+      </div>
+      <button class="btn btn-primary" type="submit">${t("add_btn")}</button>
+    </form>
+    <section class="card"><h2>🏕️ ${t("upcoming_camps")}</h2>${campMini(campsList({ upcoming: true, status: "approved" }), true)}</section>
+    <section class="card"><h2>${t("activity")}</h2>${eventsList(recent(14))}</section>
+  </aside></div>`;
+}
+
+function viewInsights() {
+  const d = insights();
+  const segs = ["green", "amber", "red"].filter(s => d.by[s]).map(s => `<span class="seg seg-${s}" style="flex:${d.by[s]}">${d.by[s]}</span>`).join("");
+  return `<div class="page-head"><div><h1>${t("insights_title")}</h1><p class="muted">${t("insights_sub")}</p></div></div>
+  <div class="kpis">
+    <div class="kpi"><span class="kpi-label">${t("ins_ready")}</span><span class="kpi-value">${d.pct}<small>%</small></span><span class="kpi-sub">${t("ins_ready_sub", { a: d.ready, b: d.total })}</span></div>
+    <div class="kpi"><span class="kpi-label">${t("ins_warnings")}</span><span class="kpi-value">${d.warnings}</span><span class="kpi-sub">${t("ins_warnings_sub")}</span></div>
+    <div class="kpi kpi-brand"><span class="kpi-label">${t("ins_minutes")}</span><span class="kpi-value">${d.minutes}</span><span class="kpi-sub">${t("ins_minutes_sub", { h: (d.minutes / 60).toFixed(1) })}</span></div>
+  </div>
+  <div class="layout-2"><section class="card"><h2>${t("ins_breakdown")}</h2>
+    <div class="stack-bar">${segs}</div>
+    <ul class="stack-legend">
+      <li><span class="dot dot-green"></span>${t("status_green")} — ${d.by.green}</li>
+      <li><span class="dot dot-amber"></span>${t("status_amber")} — ${d.by.amber}</li>
+      <li><span class="dot dot-red"></span>${t("status_red")} — ${d.by.red}</li></ul>
+    <div class="mini-stats"><div><b>${d.invites}</b><span>${t("ins_invites")}</span></div><div><b>${d.backups}</b><span>${t("ins_backups")}</span></div><div><b>${d.received}</b><span>${t("ins_received")}</span></div>
+      <div><b>${d.org_invites}</b><span>${t("ins_org_invites")}</span></div><div><b>${d.platelets}</b><span>${t("ins_platelets")}</span></div></div>
+    <details class="method"><summary>${t("ins_method")}</summary><p class="small muted">${t("ins_method_body", { a: MIN_INVITE, b: MIN_STATUS, c: MIN_WARNING })}</p></details>
+  </section>
+  <aside class="side"><section class="card"><h2>${t("ins_warnings")}</h2>${eventsList(S.events.filter(e => e.kind === "early_warning").slice(-30).reverse())}</section></aside></div>`;
+}
+
+// ---------- donor ----------
+const currentDonor = () => donorById(S.roles.donor);
+const activeAppts = id => S.appointments.filter(a => a.donor_id === id && (a.status === "requested" || a.status === "scheduled"));
+function eligText(el) {
+  return el.eligible ? t("eligible") : `${reasonList(el.reasons)}${el.reasons.includes("reason_gap") ? " — " + t("eligible_from", { d: fmtDate(el.next_date) }) : ""}`;
+}
+function viewDonor() {
+  const d = currentDonor(), el = eligibility(d), elp = eligibility(d, "platelets"), td = today();
+  const org = d.org_id ? orgById(d.org_id) : null;
+  const mine = S.invitations.filter(i => i.donor_id === d.id).map(i => ({ ...i, p: proc(i.procedure_id) }));
+  const open = mine.filter(i => (i.status === "invited" || i.status === "accepted") && !i.p.done).sort((a, b) => (a.status === "invited" ? 0 : 1) - (b.status === "invited" ? 0 : 1));
+  const history = mine.filter(i => !open.includes(i)).sort((a, b) => b.updated.localeCompare(a.updated)).slice(0, 8);
+  const appts = activeAppts(d.id);
+  const inviteCard = i => `<article class="invite ${i.status === "accepted" ? "invite-accepted" : ""}${i.p.emergency ? " invite-emergency" : ""}">
+      <div class="invite-head">${i.p.emergency ? `<span class="tag tag-emergency"><svg><use href="#i-siren"/></svg>${t("kind_emergency")}</span>` : `<span class="tag">${t("kind_" + i.p.kind)}</span>`}
+        ${compTag(i.p.comp)}${i.is_backup ? `<span class="tag tag-backup">${t("backup_tag")}</span>` : ""}${orgTag(i.org_id)}<span class="invite-status">${t("inv_" + i.status)}</span></div>
+      <p class="invite-title">${t("for_patient", { code: i.p.code })} — <b>${i.p.group}</b></p>
+      <p class="muted small">${t("hospital_name")} · ${t("km_away", { km: d.km })} · ${fmtDate(i.p.date)} (${relDays(diffDays(i.p.date, td))})</p>
+      <p class="small">${t("visit_bank", { d: fmtDate(i.p.date) })}</p>
+      <div class="invite-actions">${i.status === "invited"
+        ? `<button class="btn btn-primary" data-act="respond" data-a="accept" data-id="${i.id}">✓ ${t("accept")}</button><button class="btn btn-secondary" data-act="respond" data-a="decline" data-id="${i.id}">${t("decline")}</button>`
+        : `<button class="btn btn-secondary" data-act="respond" data-a="cancel" data-id="${i.id}">✕ ${t("cancel_booking")}</button>`}</div>
+    </article>`;
+  return `<div class="layout-2 donor-layout"><section>
+    <div class="donor-card">
+      <div class="donor-card-top"><div><span class="eyebrow">${t("donor_card")} · ${d.id}</span><h1>${esc(d.name)}</h1>
+        <span class="muted-light">${esc(d.area)}${org ? ` · 🤝 ${esc(org.name)}` : ""}</span></div><div class="big-group">${d.group}</div></div>
+      ${d.verified ? "" : `<div class="donor-elig wait"><svg><use href="#i-clock"/></svg>${t("unverified_note")}</div>`}
+      <div class="donor-elig ${el.eligible ? "ok" : "wait"}"><svg><use href="#${el.eligible ? "i-check" : "i-clock"}"/></svg>${t("comp_rbc")}: ${eligText(el)}</div>
+      ${d.plt ? `<div class="donor-elig ${elp.eligible ? "ok" : "wait"} slim">🟡 ${t("comp_platelets")}: ${elp.eligible ? t("eligible") : reasonList(elp.reasons)}</div>` : ""}
+      <div class="donor-stats">
+        <div><b>${el.days_since ?? "—"}</b><span>${el.days_since === null ? t("never") : t("days_since")}</span></div>
+        <div><b>${d.donations}</b><span>${t("donations")}</span></div>
+        <div><b>${d.donations * 3}</b><span>${t("lives")}</span></div></div>
+      <div class="can-give"><span>${t("can_give_to")}:</span>${compatibleRecipientGroups(d.group).map(g => `<span class="group-pill light">${g}</span>`).join("")}</div>
+    </div>
+    ${appts.length ? appts.map(a => `<a class="appt-banner appt-${a.status}" href="#donate"><b>${a.status === "scheduled" ? "📅" : "⏳"} ${t("appt_" + a.status)}</b>
+        <span>${compTag(a.comp)} ${fmtDate(a.date)} · ${a.time}</span><span class="go">→</span></a>`).join("")
+      : `<a class="appt-banner appt-cta" href="#donate"><b>🩸 ${t("want_to_donate")}</b><span>${t("want_to_donate_sub")}</span><span class="go">→</span></a>`}
+    <h2 class="section-title">${t("invitations")}</h2><p class="muted">${t("invitations_sub")}</p>
+    <div class="invites">${open.length ? open.map(inviteCard).join("") : `<div class="empty">🩸 ${t("no_invites")}</div>`}</div>
+  </section>
+  <aside class="side">
+    <section class="card"><h2>${t("history")}</h2><ul class="events">${history.length
+      ? history.map(i => `<li><time>${i.p.code}</time><span>${t("inv_" + i.status)} · ${fmtDate(i.p.date)}</span></li>`).join("")
+      : `<li class="muted">${t("no_activity")}</li>`}</ul></section>
+  </aside></div>`;
+}
+
+function viewDonate() {
+  const d = currentDonor(), td = today();
+  const elig = { rbc: eligibility(d, "rbc"), platelets: eligibility(d, "platelets") };
+  const order = { requested: 0, scheduled: 0, not_eligible: 1 };
+  const appts = S.appointments.filter(a => a.donor_id === d.id)
+    .sort((a, b) => ((order[a.status] ?? 2) - (order[b.status] ?? 2)) || a.updated.localeCompare(b.updated));
+  const active = appts.find(a => a.status === "requested" || a.status === "scheduled");
+  const camps = campsList({ upcoming: true, status: "approved" });
+  const stage = active ? (active.status === "requested" ? 3 : 4) : 1;
+  let main;
+  if (active) {
+    const a = active;
+    main = `<article class="appt-card appt-${a.status}">
+      <div class="invite-head">${compTag(a.comp)}<span class="invite-status">${t("appt_" + a.status)}</span></div>
+      ${a.status === "requested" ? `<h2>⏳ ${t("appt_waiting_title")}</h2><p>${t("appt_waiting_body")}</p>`
+        : `<h2>📅 ${t("appt_scheduled_title")}</h2><p class="appt-when">${fmtDate(a.date)} · ${a.time} <span class="muted">(${relDays(diffDays(a.date, td))})</span></p><p>${t("appt_scheduled_body")}</p>`}
+      <p class="small muted">📍 ${where(a)}</p>
+      <button class="btn btn-secondary" data-act="cancel-appt" data-id="${a.id}">✕ ${t("cancel_appt")}</button>
+    </article>`;
+  } else {
+    main = `<form class="card" data-form="donate">
+      <h2>${t("request_slot")}</h2><p class="small muted">${t("request_slot_sub")}</p>
+      <fieldset class="choice"><legend>${t("what_donate")}</legend>
+        ${COMPONENTS.map(c => `<label class="choice-card"><input type="radio" name="component" value="${c}" ${c === "rbc" ? "checked" : ""}>
+          <span><b>${t("comp_" + c + "_long")}</b><small>${t("comp_" + c + "_info")}</small>
+          ${elig[c].eligible ? `<em class="ok-text">✓ ${t("eligible")}</em>` : `<em class="wait-text">⏳ ${eligText(elig[c])}</em>`}</span></label>`).join("")}
+      </fieldset>
+      <label class="field"><span>${t("where")}</span><select name="location" id="location">
+        <option value="bank">${t("bank_name")}</option>
+        ${camps.map(c => `<option value="${c.id}">🏕️ ${esc(c.title)} — ${fmtDate(c.date)}, ${c.start_time} (${esc(c.org_name)})</option>`).join("")}
+      </select></label>
+      <div class="row" id="when">
+        <label class="field"><span>${t("preferred_date")}</span><input type="date" name="date" value="${addDays(td, 2)}" min="${td}" max="${addDays(td, 90)}"></label>
+        <label class="field"><span>${t("preferred_time")}</span><select name="time">${slotOptions("10:00")}</select></label>
+      </div>
+      <p class="small muted" id="camp-note" hidden>${t("camp_time_note")}</p>
+      <button class="btn btn-primary wide" type="submit">${t("send_request")} →</button>
+    </form>`;
+  }
+  const others = appts.filter(a => a !== active);
+  return `<div class="page-head"><div><h1>${t("donate_title")}</h1><p class="muted">${esc(d.name)} · ${d.group}${d.verified ? "" : ` · ${newTag(d)}`}</p></div></div>
+  ${flowSteps(stage)}
+  <div class="layout-2"><section>${main}
+    <h2 class="section-title">${t("my_appointments")}</h2>
+    <div class="appt-list">${others.length ? others.map(a => `<div class="appt-row"><span class="appt-badge appt-b-${a.status}">${t("appt_" + a.status)}</span>
+      <span>${compTag(a.comp)} ${fmtDate(a.date)} · ${a.time}</span>${a.status === "not_eligible" ? `<small class="muted">${reasonList(a.reasons)}</small>` : ""}</div>`).join("")
+      : `<p class="muted">${t("no_appointments")}</p>`}</div>
+  </section>
+  <aside class="side">
+    <section class="card"><h2>${t("how_check_works")}</h2>${checklist("how_check_items")}</section>
+    ${camps.length ? `<section class="card"><h2>🏕️ ${t("upcoming_camps")}</h2>${campMini(camps, false)}</section>` : ""}
+  </aside></div>`;
+}
+
+function viewHealth() {
+  const d = currentDonor(), el = eligibility(d);
+  const pct = el.gap ? Math.round(100 * (el.gap - el.days_to_next) / el.gap) : 100;
+  const other = el.reasons.filter(r => r !== "reason_gap");
+  return `<div class="page-head"><div><h1>${t("health_title")}</h1><p class="muted">${esc(d.name)} · ${d.group}</p></div></div>
+  <div class="layout-2"><section>
+    <h2 class="section-title">${t("benefits")}</h2>
+    <div class="benefit-grid">${[[1, "🩺"], [2, "❤️"], [3, "🔥"], [4, "👨‍👩‍👧"]].map(([n, ic]) =>
+      `<article class="benefit"><div class="benefit-icon">${ic}</div><h3>${t(`b${n}_t`)}</h3><p>${t(`b${n}_d`)}</p></article>`).join("")}</div>
+    <div class="checklists"><section class="card"><h2>✅ ${t("before")}</h2>${checklist("before_items")}</section>
+      <section class="card"><h2>🧃 ${t("after")}</h2>${checklist("after_items")}</section></div>
+    <p class="muted small">${t("health_note")}</p>
+  </section>
+  <aside class="side"><section class="card countdown"><h2>${t("next_eligible")}</h2>
+    <div class="ring" style="--p:${pct}"><div class="ring-inner">${el.days_to_next > 0
+      ? `<b>${el.days_to_next}</b><span>${t("days_to_go")}</span>` : `<b>✓</b><span>${t("ready_now")}</span>`}</div></div>
+    <p class="countdown-date">${fmtDate(el.next_date)}</p>
+    ${other.length ? `<p class="small muted">${t("not_eligible")}: ${reasonList(other)}</p>` : ""}
+  </section></aside></div>`;
+}
+
+// ---------- organization ----------
+const elCell = (m, el, show = true) => !show ? `<span class="muted">—</span>` : el.eligible ? `<span class="ok-text">✓</span>`
+  : `<span class="wait-text">${el.reasons.length === 1 && el.reasons[0] === "reason_gap" ? fmtDate(el.next_date) : "✕"}</span>`;
+function viewOrg() {
+  const o = orgById(S.roles.org), data = orgDashboard(o.id), td = today();
+  const need = ({ p, n, gap, matches, org_invites }) => `<article class="proc proc-${p.status}${p.emergency ? " proc-emergency" : ""}">
+    <div class="proc-top"><div>
+      <div class="proc-code">${p.emergency ? `<span class="tag tag-emergency"><svg><use href="#i-siren"/></svg>${t("kind_emergency")}</span>` : ""}<b>${p.code}</b> ${compTag(p.comp)}</div>
+      <div class="proc-meta"><span>${t("hospital_name")}</span><span>${fmtDate(p.date)} · <b>${relDays(diffDays(p.date, td))}</b></span></div>
+    </div><div class="proc-group"><span class="group-pill">${p.group}</span><small>${t("units_short", { n: gap })}</small></div></div>
+    <div class="proc-mid">${badge(p.status)}</div>
+    ${bags(p.units, n.reserved, n.booked, n.pending)}
+    ${org_invites.length ? `<ul class="donor-rows">${org_invites.map(i => { const m = donorById(i.donor_id);
+      return `<li><span class="dot ${i.status === "accepted" ? "dot-amber" : i.status === "received" ? "dot-green" : "dot-dashed"}"></span><b>${esc(m.name)}</b> · ${m.group} · ${t("inv_" + i.status)}</li>`; }).join("")}</ul>` : ""}
+    ${matches.length ? `<form class="invite-member" data-form="org-invite"><input type="hidden" name="procedure_id" value="${p.id}">
+        <label class="field compact"><span>${t("org_pick_member", { n: matches.length })}</span>
+          <select name="donor_id">${matches.map(m => `<option value="${m.id}">${esc(m.name)} · ${m.group} · ${m.km} km</option>`).join("")}</select></label>
+        <button class="btn btn-primary" type="submit">📣 ${t("org_invite_btn")}</button></form>`
+      : `<p class="small muted">${t("org_no_match")}</p>`}
+  </article>`;
+  return `<div class="page-head"><div><h1>${t("org_help_title")}</h1><p class="muted">${esc(o.name)} · ${t("org_kind_" + o.kind)} · ${esc(o.city)}</p></div></div>
+  <div class="kpis kpis-4">
+    <div class="kpi"><span class="kpi-label">${t("org_members")}</span><span class="kpi-value">${data.stats.members}</span><span class="kpi-sub">${t("org_ready_now", { n: data.stats.ready })}</span></div>
+    <div class="kpi"><span class="kpi-label">${t("org_units")}</span><span class="kpi-value">${data.stats.units}</span><span class="kpi-sub">${t("org_units_sub")}</span></div>
+    <div class="kpi"><span class="kpi-label">${t("org_helped")}</span><span class="kpi-value">${data.stats.helped}</span><span class="kpi-sub">${t("org_helped_sub")}</span></div>
+    <div class="kpi kpi-brand"><span class="kpi-label">${t("org_needs_now")}</span><span class="kpi-value">${data.needs.length}</span><span class="kpi-sub">${t("hospital_name")}</span></div>
+  </div>
+  <div class="layout-2"><section>
+    <h2 class="section-title">${t("org_needs_title")}</h2><p class="muted">${t("org_needs_sub")}</p>
+    <div class="proc-list">${data.needs.length ? data.needs.map(need).join("") : `<div class="empty">🎉 ${t("org_no_needs")}</div>`}</div>
+  </section>
+  <aside class="side">
+    <section class="card"><h2>${t("org_how_title")}</h2>${checklist("org_how_items")}</section>
+    <section class="card org-code-card"><h2>${t("org_your_code")}</h2><div class="org-code">${o.code}</div>
+      <p class="small muted">${t("org_code_hint")}</p><a class="btn btn-secondary wide" href="#org-manage">${t("nav_org_manage")} →</a></section>
+  </aside></div>`;
+}
+function viewOrgManage() {
+  const o = orgById(S.roles.org), data = orgDashboard(o.id), td = today();
+  const camps = campsList({ org_id: o.id });
+  return `<div class="page-head"><div><h1>${t("nav_org_manage")}</h1><p class="muted">${esc(o.name)} · ${t("contact_person")}: ${esc(o.contact_name)} · ${esc(o.phone)}</p></div></div>
+  <div class="layout-2"><section>
+    <section class="card org-code-card wide-card"><div><h2>${t("org_your_code")}</h2><p class="small muted">${t("org_code_hint")}</p></div><div class="org-code">${o.code}</div></section>
+    <h2 class="section-title">${t("org_members")} (${data.members.length})</h2>
+    <div class="table-scroll card flush"><table class="table compact keep-cols">
+      <thead><tr><th>${t("name")}</th><th></th><th>${t("comp_rbc")}</th><th>${t("comp_platelets")}</th></tr></thead>
+      <tbody>${data.members.length ? data.members.map(m => `<tr>
+        <td><b>${esc(m.name)}</b><br><span class="muted small">${esc(m.area)} · ${m.km} km</span> ${newTag(m)}${m.busy ? `<span class="tag">${t("busy")}</span>` : ""}</td>
+        <td><span class="group-pill small">${m.group}</span></td><td>${elCell(m, m.elig_rbc)}</td><td>${elCell(m, m.elig_plt, m.plt)}</td></tr>`).join("")
+        : `<tr><td colspan="4" class="muted center">${t("org_no_members")}</td></tr>`}</tbody>
+    </table></div>
+    <h2 class="section-title">🏕️ ${t("org_camps")}</h2>
+    <div class="appt-list">${camps.length ? camps.map(c => `<div class="camp-row"><span class="appt-badge appt-b-${c.status}">${t("camp_" + c.status)}</span>
+      <div><b>${esc(c.title)}</b><br><span class="small muted">${fmtDate(c.date)} · ${c.start_time} · ${esc(c.venue)}</span></div>
+      <span class="small">${t("camp_counts", { booked: c.booked, donated: c.donated, expected: c.expected })}</span></div>`).join("")
+      : `<p class="muted">${t("org_no_camps")}</p>`}</div>
+  </section>
+  <aside class="side"><form class="card" data-form="camp">
+    <h2>${t("camp_request_title")}</h2><p class="small muted">${t("camp_request_sub")}</p>
+    <label class="field"><span>${t("camp_title")}</span><input name="title" value="${mv("title")}" required maxlength="60" placeholder="e.g. Diwali Blood Drive"></label>
+    <label class="field"><span>${t("camp_venue")}</span><input name="venue" value="${mv("venue")}" required maxlength="80"></label>
+    <div class="row">
+      <label class="field"><span>${t("date")}</span><input type="date" name="date" value="${memo.date ? mv("date") : addDays(td, 14)}" min="${addDays(td, 1)}" required></label>
+      <label class="field"><span>${t("start_time")}</span><select name="start_time">${slotOptions(memo.start_time || "10:00")}</select></label>
+    </div>
+    <label class="field"><span>${t("camp_expected")}</span><input type="number" name="expected" value="${memo.expected ? mv("expected") : 30}" min="5" max="1000" required></label>
+    <button class="btn btn-primary wide" type="submit">${t("camp_request_btn")}</button>
+  </form></aside></div>`;
+}
+
+// ---------- patient ----------
+function viewPatient() {
+  const code = S.code;
+  const p = code ? S.procedures.find(x => x.code.toUpperCase() === code.toUpperCase()) : null;
+  let result = "";
+  if (code && !p) result = `<div class="flash flash-error center">${t("code_not_found", { code })}</div>`;
+  if (p) {
+    const s = p.done ? "done" : p.status, n = nums(p);
+    const stage = { red: 1, amber: 2, green: 3 }[p.status];
+    result = `<section class="patient-status ps-${s}">
+      <svg class="ps-icon"><use href="#${{ red: "i-alert", amber: "i-clock", green: "i-check", done: "i-check" }[s]}"/></svg>
+      ${s !== "done" ? `<div class="ps-word">${t(`status_${s}_short`)}</div>` : ""}
+      <h2>${t(`p_${s}_title`)}</h2><p class="ps-body">${t(`p_${s}_body`)}</p>
+      ${p.done ? "" : `<ol class="tracker">${["step_requested", "step_booked", "step_ready"].map((k, i) =>
+        `<li class="${stage >= i + 1 ? "on" : ""}"><span>${i + 1}</span>${t(k)}</li>`).join("")}</ol>`}
+      <dl class="ps-facts">
+        <div><dt>${t("patient_code")}</dt><dd>${p.code}</dd></div>
+        <div><dt>${t("procedure_type")}</dt><dd>${t("kind_" + p.kind)}</dd></div>
+        <div><dt>${t("scheduled_for")}</dt><dd>${fmtDate(p.date)} · ${relDays(diffDays(p.date, today()))}</dd></div>
+        <div><dt>${t("blood_group")}</dt><dd>${p.group} · ${t("comp_" + p.comp)}</dd></div>
+        ${p.done ? "" : `<div><dt>${t("units")}</dt><dd>${t("units_ready", { a: Math.min(n.reserved, p.units), b: p.units })}</dd></div>`}
+      </dl></section>
+      <p class="center small muted">🔄 ${t("updated_live")} ${t("talk_hospital")}</p>`;
+  }
+  return `<div class="patient-wrap"><h1 class="center">${t("patient_title")}</h1><p class="center muted">${t("patient_sub")}</p>
+    <form class="code-form" data-form="code"><input name="code" value="${esc(code)}" placeholder="BL-101" aria-label="${t("patient_code")}" autocomplete="off" autocapitalize="characters" required>
+      <button class="btn btn-primary" type="submit">${t("check")}</button></form>
+    <p class="center small muted">${t("try_codes")}</p>${result}</div>`;
+}
+
+function viewGuide() {
+  const table = comp => `<table class="compat"><thead><tr><th class="small">${t("patient_col")}</th>${GROUPS.map(g => `<th>${g}</th>`).join("")}</tr></thead>
+    <tbody>${GROUPS.map(r => `<tr><th>${r}</th>${GROUPS.map(dg => canDonate(dg, r, comp) ? `<td class="yes" title="${dg} → ${r}">✓</td>` : `<td class="no">·</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+  return `<div class="page-head"><div><h1>${t("guide_title")}</h1></div></div>
+  <div class="layout-2"><section>
+    <section class="card"><h2>${t("guide_colors")}</h2><ul class="color-guide">
+      <li class="cg-red"><svg><use href="#i-alert"/></svg><p>${t("g_red")}</p></li>
+      <li class="cg-amber"><svg><use href="#i-clock"/></svg><p>${t("g_amber")}</p></li>
+      <li class="cg-green"><svg><use href="#i-check"/></svg><p>${t("g_green")}</p></li></ul></section>
+    <section class="card"><h2>${t("guide_when")}</h2>${checklist("guide_when_items")}</section>
+    <section class="card"><h2>${t("faq")}</h2>${[1, 2, 3].map(n => `<details class="faq" ${n === 1 ? "open" : ""}><summary>${t(`faq${n}_q`)}</summary><p>${t(`faq${n}_a`)}</p></details>`).join("")}</section>
+  </section>
+  <aside class="side"><section class="card"><h2>${t("guide_compat")}</h2><p class="small">${t("guide_compat_body")}</p>
+    <div class="table-scroll"><h3>🩸 ${t("comp_rbc")}</h3>${table("rbc")}
+      <h3 class="section-title">🟡 ${t("comp_platelets")}</h3><p class="small">${t("guide_platelet_body")}</p>${table("platelets")}</div>
+  </section></aside></div>`;
+}
+
+// ---------- blood bank ----------
+function viewAdmin() {
+  const td = today();
+  const booked = S.invitations.filter(i => i.status === "accepted" && !proc(i.procedure_id).done)
+    .map(i => ({ i, d: donorById(i.donor_id), p: proc(i.procedure_id) }))
+    .sort((a, b) => byPriority(a.p, b.p));
+  const pending = S.appointments.filter(a => a.status === "requested").length + S.camps.filter(c => c.status === "requested").length;
+  const tiles = c => GROUPS.map(g => {
+    const reserved = sum(S.reservations.filter(r => r.comp === c && r.group === g), r => r.units), shelf = S.stock[c][g], free = Math.max(0, shelf - reserved);
+    return `<div class="stock-tile ${free === 0 ? "low" : ""}">
+      <div class="stock-head"><span class="group-pill">${g}</span>${free === 0 ? `<span class="tag tag-low">${t("low")}</span>` : ""}</div>
+      <label class="field compact"><span>${t("on_shelf")}</span><input type="number" name="${c}-${g}" value="${shelf}" min="0" max="999" inputmode="numeric"></label>
+      <div class="stock-split"><span>${t("reserved")} <b>${reserved}</b></span><span>${t("available")} <b>${free}</b></span></div>
+      <div class="bar"><span class="bar-green" style="width:${shelf ? 100 * reserved / shelf : 0}%"></span></div></div>`;
+  }).join("");
+  return `<div class="page-head"><div><h1>${t("stock_title")}</h1><p class="muted">${t("bank_name")} · ${t("stock_sub")}</p></div>
+    ${pending ? `<a class="sum sum-amber" href="#appts"><svg><use href="#i-clock"/></svg><b>${pending}</b> ${t("pending_requests")} →</a>` : ""}</div>
+  <div class="layout-2"><section>
+    <form class="card" data-form="stock">${COMPONENTS.map(c => `<h2 class="stock-title">${compTag(c)} <span class="muted small">${t("comp_" + c + "_info")}</span></h2>
+      <div class="stock-grid">${tiles(c)}</div>`).join("")}<button class="btn btn-primary" type="submit">${t("save_stock")}</button></form>
+    <h2 class="section-title">${t("booked_title")}</h2><p class="muted">${t("booked_sub")}</p>
+    <div class="invites">${booked.length ? booked.map(({ i, d, p }) => `
+      <article class="invite invite-accepted${p.emergency ? " invite-emergency" : ""}">
+        <div class="invite-head">${p.emergency ? `<span class="tag tag-emergency">${t("kind_emergency")}</span>` : ""}<span class="group-pill">${d.group}</span>
+          <b>${esc(d.name)}</b>${compTag(p.comp)}${orgTag(i.org_id)}<span class="invite-status">${d.id}</span></div>
+        <p class="small" style="margin-top:8px">${t("for")}: <b>${p.code}</b> (${p.group}) · ${t("needed_by")}: ${fmtDate(p.date)} · ${relDays(diffDays(p.date, td))}</p>
+        <p class="muted small">${esc(d.phone)}</p>
+        <div class="invite-actions"><button class="btn btn-primary" data-act="receive" data-id="${i.id}">✓ ${t("receive_btn")}</button></div>
+      </article>`).join("") : `<div class="empty">${t("no_booked")}</div>`}</div>
+  </section>
+  <aside class="side"><section class="card"><h2>${t("activity")}</h2>${eventsList(recent(10))}</section></aside></div>`;
+}
+
+function viewAppts() {
+  const td = today();
+  const rows = st => S.appointments.filter(a => a.status === st).map(a => ({ a, d: donorById(a.donor_id) }))
+    .sort((x, y) => x.a.date.localeCompare(y.a.date) || x.a.time.localeCompare(y.a.time) || x.a.id - y.a.id);
+  const requested = rows("requested"), scheduled = rows("scheduled");
+  const campReqs = campsList({ status: "requested" }), upcoming = campsList({ upcoming: true, status: "approved" });
+  const newDonors = S.donors.filter(d => !d.verified).sort((a, b) => b.created.localeCompare(a.created));
+  return `<div class="page-head"><div><h1>${t("nav_appts")}</h1><p class="muted">${t("bank_name")} · ${t("appts_sub")}</p></div>
+    <div class="summary"><span class="sum sum-amber"><b>${requested.length}</b> ${t("appt_requested")}</span>
+      <span class="sum sum-green"><b>${scheduled.length}</b> ${t("appt_scheduled")}</span>
+      <span class="sum sum-red"><b>${campReqs.length}</b> ${t("camp_requests")}</span></div></div>
+  <div class="layout-2"><section>
+    <h2>${t("requests_title")}</h2><p class="muted small">${t("requests_sub")}</p>
+    <div class="invites">${requested.length ? requested.map(({ a, d }) => `<article class="invite">
+      <div class="invite-head"><span class="group-pill">${d.group}</span> <b>${esc(d.name)}</b> ${compTag(a.comp)} ${newTag(d)}<span class="invite-status">${d.id}</span></div>
+      <p class="small" style="margin-top:8px"><span class="ok-text">✓ ${t("auto_check_passed")}</span> · ${t("sex")} ${d.sex} · ${t("age")} ${d.age} · ${d.weight | 0} kg · ${esc(d.phone)}</p>
+      <p class="small muted">📍 ${where(a)}</p>
+      <form class="approve-row" data-form="approve" data-id="${a.id}">
+        ${a.camp_id ? `<span class="small"><b>${fmtDate(a.date)} · ${a.time}</b> (${t("camp_fixed")})</span>`
+          : `<input type="date" name="date" value="${a.date}" min="${td}" aria-label="${t("date")}"><select name="time" aria-label="${t("preferred_time")}">${slotOptions(a.time)}</select>`}
+        <button class="btn btn-primary small" type="submit">✓ ${t("approve_schedule")}</button>
+      </form>
+      <button class="btn-ghost small" data-act="appt" data-a="rejected" data-id="${a.id}">✕ ${t("reject")}</button>
+    </article>`).join("") : `<div class="empty">${t("no_requests")}</div>`}</div>
+    <h2 class="section-title">${t("scheduled_title")}</h2>
+    <div class="invites">${scheduled.length ? scheduled.map(({ a, d }) => `<article class="invite invite-accepted">
+      <div class="invite-head"><span class="group-pill">${d.group}</span> <b>${esc(d.name)}</b> ${compTag(a.comp)} ${newTag(d)}<span class="invite-status">${fmtDate(a.date)} · ${a.time}</span></div>
+      <p class="small muted" style="margin-top:8px">📍 ${where(a)} · ${relDays(diffDays(a.date, td))}</p>
+      <div class="invite-actions"><button class="btn btn-primary small" data-act="appt" data-a="donated" data-id="${a.id}">✓ ${t("donated_tested")}</button>
+        <button class="btn-ghost small" data-act="appt" data-a="no_show" data-id="${a.id}">${t("no_show")}</button></div>
+    </article>`).join("") : `<div class="empty">${t("no_scheduled")}</div>`}</div>
+  </section>
+  <aside class="side">
+    <section class="card"><h2>🏕️ ${t("camp_requests")}</h2>${campReqs.length ? campReqs.map(c => `<div class="camp-req"><b>${esc(c.title)}</b>
+      <span class="small">${esc(c.org_name)} · ${t("org_kind_" + c.org_kind)}</span>
+      <span class="small muted">${fmtDate(c.date)} · ${c.start_time} · ${esc(c.venue)} · ~${c.expected}</span>
+      <div class="invite-actions"><button class="btn btn-primary small" data-act="camp" data-a="approved" data-id="${c.id}">✓ ${t("approve")}</button>
+        <button class="btn-ghost small" data-act="camp" data-a="rejected" data-id="${c.id}">✕ ${t("reject")}</button></div></div>`).join("")
+      : `<p class="muted small">${t("no_camp_requests")}</p>`}</section>
+    <section class="card"><h2>${t("upcoming_camps")}</h2>${campMini(upcoming, "counts")}</section>
+    <section class="card"><h2>${t("new_donors")}</h2><p class="small muted">${t("new_donors_sub")}</p>
+      ${newDonors.length ? newDonors.map(d => `<div class="new-donor"><span class="group-pill small">${d.group}</span>
+        <span><b>${esc(d.name)}</b><br><small class="muted">${d.id} · ${esc(d.phone)}</small></span>
+        <button class="btn-ghost small" data-act="verify" data-id="${d.id}">${t("verify_btn")}</button></div>`).join("")
+        : `<p class="muted small">${t("no_new_donors")}</p>`}</section>
+  </aside></div>`;
+}
+
+function viewRules() {
+  const s = S.settings;
+  const num = (k, min, max) => `<label class="field"><span>${t(k)}</span><input type="number" name="${k}" value="${s[k]}" min="${min}" max="${max}" required inputmode="numeric"></label>`;
+  return `<div class="page-head"><div><h1>${t("rules_title")}</h1><p class="muted">${t("rules_sub")}</p></div></div>
+  <div class="authority"><svg><use href="#i-alert"/></svg><p>${t("authority")}</p></div>
+  <div class="layout-2">
+    <form class="card" data-form="rules">
+      <div class="row">${num("min_age", 16, 80)}${num("max_age", 16, 80)}</div>${num("min_weight", 30, 120)}
+      <div class="row">${num("gap_men", 30, 365)}${num("gap_women", 30, 365)}</div>
+      <h2 class="section-title">🟡 ${t("comp_platelets")}</h2>
+      <div class="row">${num("platelet_min_weight", 30, 120)}${num("gap_platelets", 2, 90)}</div>
+      <p class="small muted">${t("rules_defaults")} ${t("rules_platelet_note")}</p><button class="btn btn-primary" type="submit">${t("save_rules")}</button>
+    </form>
+    <aside class="side"><section class="card flush"><h2 class="pad">${t("donor_pool")}</h2>
+      <div class="table-scroll"><table class="table compact"><thead><tr><th>${t("name")}</th><th></th><th>${t("age")}</th><th>${t("weight")}</th><th>${t("status")}</th></tr></thead><tbody>
+      ${S.donors.map(d => { const e = eligibility(d); return `<tr><td>${esc(d.name)} <span class="muted small">${d.sex}</span>${d.plt ? ` <span title="${t("comp_platelets")}">🟡</span>` : ""} ${newTag(d)}</td>
+        <td><span class="group-pill small">${d.group}</span></td><td>${d.age}</td><td>${d.weight | 0}</td>
+        <td>${e.eligible ? `<span class="ok-text">✓ ${t("eligible")}</span>` : `<span class="wait-text">⏳ ${reasonList(e.reasons)}</span>`}</td></tr>`; }).join("")}
+      </tbody></table></div></section></aside>
+  </div>`;
+}
+
+const VIEWS = { "": viewLogin, "signup-donor": viewSignupDonor, "signup-org": viewSignupOrg,
+                hospital: viewHospital, insights: viewInsights, donor: viewDonor, donate: viewDonate, health: viewHealth,
+                org: viewOrg, "org-manage": viewOrgManage, patient: viewPatient, guide: viewGuide,
+                admin: viewAdmin, appts: viewAppts, rules: viewRules };
+
+// ======================================================================
+// Render + events
+// ======================================================================
+const app = document.getElementById("app");
+function currentView() { const h = location.hash.slice(1); return h in VIEWS ? h : ""; }
+const flash = (cls, msg) => flashes.push([cls, msg]);
+const go = view => { if (currentView() === view) render(true); else location.hash = view; };
+
+function render(scrollTop) {
+  let view = currentView();
+  const role = ROLE_OF[view];
+  const ref = role && S.roles[role];
+  const missing = role && (!(role in S.roles) || (role === "donor" && !donorById(ref)) || (role === "org" && !orgById(ref)));
+  if (missing) {          // not signed in to this department: back to the login page
+    flash("error", t("please_login"));
+    history.replaceState(null, "", location.pathname + location.search);
+    view = "";
+  }
+  document.documentElement.lang = S.lang;
+  document.body.className = "lang-" + S.lang;
+  const fl = flashes.length ? `<div class="flashes">${flashes.map(([c, m]) => `<div class="flash flash-${c}" role="status">${m}</div>`).join("")}</div>` : "";
+  flashes = [];
+  app.innerHTML = header(view) + `<main class="wrap">${fl}${VIEWS[view]()}</main>` + footer();
+  memo = {};
+  syncLocation();
+  if (scrollTop) window.scrollTo(0, 0);
+}
+function commit(scrollTop = true) { save(); render(scrollTop); }
+function syncLocation() {
+  const loc = document.getElementById("location");
+  if (!loc) return;
+  const camp = loc.value !== "bank";
+  document.getElementById("when").hidden = camp;
+  document.getElementById("camp-note").hidden = !camp;
+}
+function signIn(role, ref) { S.roles = { ...S.roles, [role]: ref }; }
+
+app.addEventListener("click", e => {
+  const el = e.target.closest("[data-go],[data-lang],[data-act]");
+  if (!el) return;
+  const ds = el.dataset;
+  if ("go" in ds) { e.preventDefault(); go(ds.go); return; }
+  if (ds.lang) { e.preventDefault(); S.lang = ds.lang; commit(false); return; }
+  const id = Number(ds.id);
+  switch (ds.act) {
+    case "fill": {
+      document.getElementById("username").value = ds.u;
+      document.getElementById("password").value = ds.p;
+      document.getElementById("username").closest("form").scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+    case "logout": e.preventDefault(); S.roles = {}; save(); go(""); return;
+    case "reset": {
+      // Accounts made after the demo seed are gone now: keep only sign-ins that still exist.
+      const keep = {}, before = S.roles;
+      freshState(S.lang);
+      Object.entries(before).forEach(([r, ref]) => {
+        if ((r === "donor" && !donorById(ref)) || (r === "org" && !orgById(ref))) return;
+        keep[r] = ref;
+      });
+      S.roles = keep;
+      flash("ok", t("reset_done")); commit(); return;
+    }
+    case "done": {
+      const p = proc(id);
+      completeProcedure(id) ? flash("ok", t("done_ok", { code: p.code })) : flash("error", t("action_failed"));
+      break;
+    }
+    case "respond": {
+      const res = donorRespond(id, S.roles.donor, ds.a);
+      if (!res.ok) flash("error", t("action_failed"));
+      else {
+        flash("ok", t({ accept: "accepted_ok", decline: "declined_ok", cancel: "cancelled_ok" }[ds.a], { code: res.code }));
+        if (ds.a !== "accept") res.backup ? flash("backup", t("backup_ok")) : flash("error", t("no_backup"));
+      }
+      break;
+    }
+    case "receive": receiveDonation(id) ? flash("ok", t("received_ok")) : flash("error", t("action_failed")); break;
+    case "cancel-appt": {
+      const ok = setAppointmentStatus(id, "cancelled", S.roles.donor);
+      flash(ok ? "ok" : "error", t(ok ? "appt_cancelled_ok" : "action_failed")); break;
+    }
+    case "appt": {
+      const ok = setAppointmentStatus(id, ds.a);
+      flash(ok ? "ok" : "error", t(ok ? `appt_${ds.a}_ok` : "action_failed")); break;
+    }
+    case "camp": {
+      const ok = setCampStatus(id, ds.a);
+      flash(ok ? "ok" : "error", t(ok ? `camp_${ds.a}_ok` : "action_failed")); break;
+    }
+    case "verify": {
+      const ok = verifyDonor(ds.id);
+      flash(ok ? "ok" : "error", t(ok ? "verified_ok" : "action_failed")); break;
+    }
+    default: return;
+  }
+  commit();
+});
+
+app.addEventListener("change", e => { if (e.target.id === "location") syncLocation(); });
+
+app.addEventListener("submit", e => {
+  e.preventDefault();
+  const form = e.target, f = new FormData(form), get = k => String(f.get(k) ?? "");
+  const errors = list => list.forEach(k => flash("error", t(k)));
+  switch (form.dataset.form) {
+    case "login": {
+      const u = authenticate(get("username"), get("password"));
+      if (!u) { flash("error", t("login_failed")); memo = { username: get("username") }; render(false); return; }
+      signIn(u.role, u.ref);
+      flash("ok", t("welcome", { name: u.name }));
+      save(); go(HOME[u.role]); return;
+    }
+    case "patient-login": case "code": {
+      const code = get("code").trim().toUpperCase();
+      const p = S.procedures.find(x => x.code.toUpperCase() === code);
+      if (form.dataset.form === "patient-login" && !p) { flash("error", t("code_not_found", { code: code || "—" })); render(false); return; }
+      if (form.dataset.form === "patient-login") signIn("patient", true);
+      S.code = code; save(); go("patient"); return;
+    }
+    case "signup-donor": {
+      const data = Object.fromEntries(f);
+      const res = registerDonor(data);
+      if (res.errors.length) { errors(res.errors); delete data.password; memo = data; render(false); return; }
+      signIn("donor", res.id); flash("ok", t("signup_ok")); save(); go("donate"); return;
+    }
+    case "signup-org": {
+      const data = Object.fromEntries(f);
+      const res = registerOrg(data);
+      if (res.errors.length) { errors(res.errors); delete data.password; memo = data; render(false); return; }
+      signIn("org", res.id); flash("ok", t("org_signup_ok")); save(); go("org-manage"); return;
+    }
+    case "emergency": {
+      const code = addProcedure("", "emergency", today(), get("group"), Number(get("units")) || 1, true, get("component") || "rbc");
+      flash("emergency", t("emergency_ok", { code })); break;
+    }
+    case "add": {
+      const date = get("date");
+      if (!isDate(date) || date < today() || !(Number(get("units")) > 0)) { flash("error", t("bad_input")); break; }
+      const code = addProcedure(get("name"), get("kind"), date, get("group"), Number(get("units")), false, get("component") || "rbc");
+      flash("ok", t("added_ok", { code })); break;
+    }
+    case "donate": {
+      const loc = get("location"), campId = loc === "bank" ? null : Number(loc);
+      const res = requestAppointment(S.roles.donor, get("component"), get("date"), get("time"), campId);
+      if (res.ok) flash("ok", t("appt_check_passed"));
+      else if (res.reasons.length === 1 && res.reasons[0] === "reason_has_booking") flash("error", t("err_has_booking"));
+      else if (res.checked) {
+        flash("error", t("appt_check_failed", { reasons: reasonList(res.reasons) }));
+        if (res.reasons.length === 1 && res.reasons[0] === "reason_gap") flash("backup", t("appt_try_from", { d: fmtDate(res.next_date) }));
+      } else errors(res.reasons);
+      break;
+    }
+    case "org-invite": {
+      const res = orgInvite(S.roles.org, Number(get("procedure_id")), get("donor_id"));
+      res === "ok" ? flash("ok", t("org_invite_ok")) : flash("error", t(res)); break;
+    }
+    case "camp": {
+      const errs = requestCamp(S.roles.org, get("title"), get("venue"), get("date"), get("start_time"), Number(get("expected")) | 0);
+      if (errs.length) { errors(errs); memo = Object.fromEntries(f); render(false); return; }
+      flash("ok", t("camp_requested_ok")); break;
+    }
+    case "approve": {
+      const res = approveAppointment(Number(form.dataset.id), get("date"), get("time"));
+      res.ok ? flash("ok", t("appt_scheduled_ok")) : flash("error", t("appt_check_failed", { reasons: reasonList(res.reasons) })); break;
+    }
+    case "stock": {
+      const v = {};
+      COMPONENTS.forEach(c => { v[c] = {}; GROUPS.forEach(g => v[c][g] = Number(get(`${c}-${g}`)) || 0); });
+      setStock(v); flash("ok", t("stock_ok")); break;
+    }
+    case "rules": {
+      const v = {};
+      Object.keys(DEFAULTS).forEach(k => v[k] = Number(get(k)));
+      const ok = v.min_age >= 16 && v.min_age <= v.max_age && v.max_age <= 80 && v.min_weight >= 30 && v.min_weight <= 120
+        && v.gap_men >= 30 && v.gap_men <= 365 && v.gap_women >= 30 && v.gap_women <= 365
+        && v.platelet_min_weight >= 30 && v.platelet_min_weight <= 120 && v.gap_platelets >= 2 && v.gap_platelets <= 90;
+      if (!ok) { flash("error", t("bad_input")); break; }
+      S.settings = v; log("settings", null); rebalance(); flash("ok", t("rules_ok")); break;
+    }
+  }
+  commit();
+});
+
+addEventListener("hashchange", () => render(true));
+// Another tab of this page changed the data: pick it up (unless someone is typing).
+addEventListener("storage", e => {
+  if (e.key !== KEY || !load()) return;
+  const a = document.activeElement;
+  if (a && ["INPUT", "SELECT", "TEXTAREA"].includes(a.tagName)) return;
+  render(false);
+});
+
+function start(saved) {
+  if (saved && saved.v === 2) S = saved;
+  else if (!load()) freshState();
+  // A new day may have moved procedures into the past or changed eligibility.
+  rebalance(); save();
+  window.claude?.hot?.snapshot?.(() => S);
+  render(false);
+}
+window.claude?.hot?.ready ? window.claude.hot.ready(d => start(d && d.v === 2 ? d : null)) : start(window.claude?.hot?.data);
+}
+
+</script>
+
+
+</body></html>
